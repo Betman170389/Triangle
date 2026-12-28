@@ -1,0 +1,322 @@
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Calculator, Clock, ShieldCheck, Triangle } from "lucide-react";
+import { INDIA_DEFAULTS, NIFTY_CORE_SYMBOLS, formatINR, normalizeIndianSymbol } from "@/lib/india";
+
+interface FNOEstimate {
+  turnover: number;
+  brokerage: number;
+  stt: number;
+  exchange_txn: number;
+  sebi_fee: number;
+  stamp_duty: number;
+  gst: number;
+  total: number;
+  margin: number;
+}
+
+const LOT_SIZES: Record<string, number> = {
+  NIFTY: 75,
+  BANKNIFTY: 30,
+  FINNIFTY: 65,
+  MIDCPNIFTY: 120,
+  NIFTYNXT50: 25,
+};
+
+const BROKERS = [
+  { id: "paper", name: "Triangle Paper Broker", envVars: "Built-in (Simulated)", mode: "Default Active" },
+  { id: "zerodha", name: "Zerodha Kite Connect", envVars: "KITE_API_KEY, KITE_API_SECRET, KITE_ACCESS_TOKEN", mode: "Local Config Ready" },
+  { id: "dhan", name: "Dhan HQ", envVars: "DHAN_CLIENT_ID, DHAN_ACCESS_TOKEN", mode: "Local Config Ready" },
+  { id: "fyers", name: "Fyers API v3", envVars: "FYERS_APP_ID, FYERS_SECRET_KEY, FYERS_ACCESS_TOKEN", mode: "Local Config Ready" },
+  { id: "angelone", name: "Angel One SmartAPI", envVars: "ANGEL_API_KEY, ANGEL_CLIENT_ID, ANGEL_TOTP_SECRET", mode: "Local Config Ready" },
+];
+
+const STARTER_PROMPTS = [
+  {
+    title: "NIFTY 50 Momentum Backtest",
+    prompt: "Backtest a 20/50 EMA crossover on RELIANCE.NS, TCS.NS, and HDFCBANK.NS over 2 years with INR statutory charges vs ^NSEI.",
+  },
+  {
+    title: "BANKNIFTY Expiry Structure",
+    prompt: "Analyze the BANKNIFTY options chain: PCR, Max Pain, ATM straddle implied move, and Call/Put OI support & resistance.",
+  },
+  {
+    title: "F&O Cost & Margin Check",
+    prompt: "Compute statutory charges and estimated SPAN+Exposure margin for 2 lots of NIFTY Futures.",
+  },
+  {
+    title: "NSE Sector Rotation Scan",
+    prompt: "Compare 90-day relative strength across TCS.NS, HDFCBANK.NS, SUNPHARMA.NS, and M&M.NS.",
+  },
+];
+
+function computeLocalFNOEstimate(params: {
+  instrument: "FUT" | "OPT";
+  side: "BUY" | "SELL";
+  price: number;
+  spotPrice: number;
+  quantity: number;
+}): FNOEstimate {
+  const { instrument, side, price, spotPrice, quantity } = params;
+  const turnover = price * quantity;
+  const brokerage = turnover > 0 ? 20 : 0;
+  const isFut = instrument === "FUT";
+  const sttRate = side === "SELL" ? (isFut ? 0.0002 : 0.001) : 0;
+  const txnRate = isFut ? 0.0000173 : 0.0003503;
+  const stampRate = side === "BUY" ? (isFut ? 0.00002 : 0.00003) : 0;
+
+  const stt = turnover * sttRate;
+  const exchange_txn = turnover * txnRate;
+  const sebi_fee = turnover * 0.000001;
+  const stamp_duty = turnover * stampRate;
+  const gst = (brokerage + exchange_txn + sebi_fee) * 0.18;
+  const total = brokerage + stt + exchange_txn + sebi_fee + stamp_duty + gst;
+  const margin = !isFut && side === "BUY" ? price * quantity : spotPrice * quantity * 0.15;
+
+  return { turnover, brokerage, stt, exchange_txn, sebi_fee, stamp_duty, gst, total, margin };
+}
+
+export function IndiaDesk() {
+  const [istClock, setIstClock] = useState("");
+  const [symbolInput, setSymbolInput] = useState("RELIANCE");
+  const [exchange, setExchange] = useState<"NSE" | "BSE">("NSE");
+
+  const [underlying, setUnderlying] = useState("NIFTY");
+  const [instrument, setInstrument] = useState<"FUT" | "OPT">("OPT");
+  const [side, setSide] = useState<"BUY" | "SELL">("SELL");
+  const [lots, setLots] = useState(1);
+  const [price, setPrice] = useState(120);
+  const [spotPrice, setSpotPrice] = useState(25000);
+
+  useEffect(() => {
+    const updateClock = () => {
+      try {
+        setIstClock(
+          new Intl.DateTimeFormat("en-IN", {
+            timeZone: INDIA_DEFAULTS.timezone,
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          }).format(new Date()),
+        );
+      } catch {
+        setIstClock("IST");
+      }
+    };
+    updateClock();
+    const timer = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const normalized = useMemo(
+    () => normalizeIndianSymbol(symbolInput, exchange),
+    [symbolInput, exchange],
+  );
+
+  const lotSize = LOT_SIZES[underlying] ?? 75;
+  const quantity = Math.max(lots, 0) * lotSize;
+
+  const estimate = useMemo(
+    () => computeLocalFNOEstimate({ instrument, side, price, spotPrice, quantity }),
+    [instrument, side, price, spotPrice, quantity],
+  );
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 p-6">
+      {/* Header */}
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-amber-400">
+            <Triangle className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+              Triangle India Desk
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Exclusively for Indian markets · NSE, BSE &amp; NFO · Benchmark {INDIA_DEFAULTS.benchmark}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-card px-3 py-2 text-sm">
+          <Clock className="h-4 w-4 text-amber-500" />
+          <span className="font-mono font-medium">{istClock} IST</span>
+          <span className="text-muted-foreground">
+            · Session {INDIA_DEFAULTS.marketOpenIST}–{INDIA_DEFAULTS.marketCloseIST}
+          </span>
+        </div>
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Symbol Normalizer */}
+        <section className="space-y-4 rounded-xl border border-border/60 bg-card p-5">
+          <h2 className="text-base font-semibold text-foreground">NSE / BSE Symbol Resolver</h2>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="text"
+              value={symbolInput}
+              onChange={(e) => setSymbolInput(e.target.value)}
+              placeholder="RELIANCE, TCS, BANKNIFTY..."
+              className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+            />
+            <select
+              value={exchange}
+              onChange={(e) => setExchange(e.target.value as "NSE" | "BSE")}
+              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+            >
+              <option value="NSE">NSE (.NS)</option>
+              <option value="BSE">BSE (.BO)</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm">
+            <span className="text-muted-foreground">Resolved:</span>
+            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+            <code className="font-mono font-semibold text-foreground">
+              {normalized || "—"}
+            </code>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {NIFTY_CORE_SYMBOLS.map((sym) => (
+              <button
+                key={sym}
+                type="button"
+                onClick={() => setSymbolInput(sym.replace(".NS", ""))}
+                className="rounded-md border border-border/60 bg-background px-2.5 py-1 text-xs font-mono hover:bg-muted"
+              >
+                {sym.replace(".NS", "")}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* F&O Charges & Margin Calculator */}
+        <section className="space-y-4 rounded-xl border border-border/60 bg-card p-5">
+          <div className="flex items-center gap-2">
+            <Calculator className="h-4 w-4 text-primary" />
+            <h2 className="text-base font-semibold text-foreground">NFO F&amp;O Charges &amp; Margin</h2>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span>Underlying</span>
+              <select
+                value={underlying}
+                onChange={(e) => setUnderlying(e.target.value)}
+                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+              >
+                {Object.keys(LOT_SIZES).map((k) => (
+                  <option key={k} value={k}>
+                    {k} (lot {LOT_SIZES[k]})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span>Segment</span>
+              <select
+                value={instrument}
+                onChange={(e) => setInstrument(e.target.value as "FUT" | "OPT")}
+                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+              >
+                <option value="OPT">Options (OPT)</option>
+                <option value="FUT">Futures (FUT)</option>
+              </select>
+            </label>
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span>Side</span>
+              <select
+                value={side}
+                onChange={(e) => setSide(e.target.value as "BUY" | "SELL")}
+                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+              >
+                <option value="SELL">SELL</option>
+                <option value="BUY">BUY</option>
+              </select>
+            </label>
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span>Lots ({quantity} qty)</span>
+              <input
+                type="number"
+                min={1}
+                value={lots}
+                onChange={(e) => setLots(Number(e.target.value) || 0)}
+                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+              />
+            </label>
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span>Order Price (₹)</span>
+              <input
+                type="number"
+                min={0}
+                value={price}
+                onChange={(e) => setPrice(Number(e.target.value) || 0)}
+                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+              />
+            </label>
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span>Spot Price (₹)</span>
+              <input
+                type="number"
+                min={0}
+                value={spotPrice}
+                onChange={(e) => setSpotPrice(Number(e.target.value) || 0)}
+                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted/50 p-3 text-xs sm:grid-cols-4">
+            <div><span className="text-muted-foreground">Brokerage</span><div className="font-mono font-medium">{formatINR(estimate.brokerage)}</div></div>
+            <div><span className="text-muted-foreground">STT</span><div className="font-mono font-medium">{formatINR(estimate.stt)}</div></div>
+            <div><span className="text-muted-foreground">NSE Txn</span><div className="font-mono font-medium">{formatINR(estimate.exchange_txn)}</div></div>
+            <div><span className="text-muted-foreground">Stamp Duty</span><div className="font-mono font-medium">{formatINR(estimate.stamp_duty)}</div></div>
+            <div><span className="text-muted-foreground">SEBI Fee</span><div className="font-mono font-medium">{formatINR(estimate.sebi_fee, 4)}</div></div>
+            <div><span className="text-muted-foreground">GST (18%)</span><div className="font-mono font-medium">{formatINR(estimate.gst)}</div></div>
+            <div><span className="text-muted-foreground">Total Charges</span><div className="font-mono font-semibold text-foreground">{formatINR(estimate.total)}</div></div>
+            <div><span className="text-muted-foreground">Est. Margin</span><div className="font-mono font-semibold text-foreground">{formatINR(estimate.margin, 0)}</div></div>
+          </div>
+        </section>
+      </div>
+
+      {/* Brokers & Starter Prompts */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="space-y-3 rounded-xl border border-border/60 bg-card p-5">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+            <h2 className="text-base font-semibold text-foreground">Indian Broker Readiness</h2>
+          </div>
+          <div className="divide-y divide-border/50 text-sm">
+            {BROKERS.map((b) => (
+              <div key={b.id} className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <div className="font-medium text-foreground">{b.name}</div>
+                  <div className="truncate font-mono text-xs text-muted-foreground">{b.envVars}</div>
+                </div>
+                <span className="shrink-0 rounded-full border border-border/60 bg-background px-2.5 py-0.5 text-xs">
+                  {b.mode}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-3 rounded-xl border border-border/60 bg-card p-5">
+          <h2 className="text-base font-semibold text-foreground">Starter AI Workflows (India)</h2>
+          <div className="space-y-2">
+            {STARTER_PROMPTS.map((item) => (
+              <div key={item.title} className="rounded-lg border border-border/50 bg-background p-3">
+                <div className="text-sm font-medium text-foreground">{item.title}</div>
+                <p className="mt-0.5 text-xs text-muted-foreground">{item.prompt}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <p className="text-center text-xs text-muted-foreground">
+        Triangle is for quantitative research, backtesting, and education — not SEBI-registered investment advice.
+        Verify current NSE lot sizes and statutory rates against your broker schedule.
+      </p>
+    </div>
+  );
+}

@@ -7,6 +7,7 @@ const News = lazy(() => import("@/components/chat/Headlines").then(m => ({ defau
 const Home = lazy(() => import("@/pages/Home").then((m) => ({ default: m.Home })));
 const Agent = lazy(() => import("@/pages/Agent").then((m) => ({ default: m.Agent })));
 const Desk = lazy(() => import("@/pages/Desk").then((m) => ({ default: m.Desk })));
+const IndiaDesk = lazy(() => import("@/pages/IndiaDesk").then((m) => ({ default: m.IndiaDesk })));
 const DeskEdit = lazy(() => import("@/pages/DeskEdit").then((m) => ({ default: m.DeskEdit })));
 const DeskRun = lazy(() => import("@/pages/DeskRun").then((m) => ({ default: m.DeskRun })));
 const RunDetail = lazy(() =>
@@ -71,6 +72,7 @@ export const router = createBrowserRouter([
       { path: "/about", element: wrap(Home) },
       { path: "/news", element: wrap(News) },
       { path: "/agent", element: wrap(Agent) },
+      { path: "/india", element: wrap(IndiaDesk) },
       { path: "/desk", element: wrap(Desk) },
       { path: "/desk/edit", element: wrap(DeskEdit) },
       { path: "/desk/runs/:runId", element: wrap(DeskRun) },
