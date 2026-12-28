@@ -23,7 +23,9 @@ def test_supported_brokers_list() -> None:
     brokers = list_supported_brokers()
     ids = {b["id"] for b in brokers}
     assert {"paper", "zerodha", "dhan", "fyers", "angelone"}.issubset(ids)
-    assert all(b["live_supported"] is False for b in brokers)
+    by_id = {b["id"]: b for b in brokers}
+    assert by_id["paper"]["live_supported"] is False
+    assert all(by_id[k]["live_supported"] is True for k in ("zerodha", "dhan", "fyers", "angelone"))
 
 
 def test_paper_equity_buy_sell_roundtrip() -> None:
