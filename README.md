@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://betman170389.github.io/triangle-website/"><img src="https://img.shields.io/badge/Live%20Website-triangle--website-F97316?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Website" /></a>
   <img src="https://img.shields.io/badge/Markets-NSE%20%7C%20BSE%20%7C%20NFO-0F172A?style=for-the-badge" alt="Markets: NSE BSE NFO" />
   <img src="https://img.shields.io/badge/Timezone-IST%20(UTC%2B5%3A30)-F97316?style=for-the-badge" alt="Timezone: IST" />
   <img src="https://img.shields.io/badge/Currency-INR%20(%E2%82%B9)-1E3A8A?style=for-the-badge" alt="Currency: INR" />
@@ -15,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="https://betman170389.github.io/triangle-website/"><b>🌐 Live Website</b></a> •
   <a href="#-live-product-preview">Preview</a> •
   <a href="#-real-world-use-cases">Use Cases</a> •
   <a href="#-architecture">Architecture</a> •
@@ -22,6 +24,8 @@
   <a href="#-api-reference">API</a> •
   <a href="#-quickstart">Quickstart</a>
 </p>
+
+> **Product Website & Interactive Overview:** Explore Triangle's features, filterable use cases, live F&amp;O charges calculator, and safety architecture at **https://betman170389.github.io/triangle-website/**.
 
 ---
 
