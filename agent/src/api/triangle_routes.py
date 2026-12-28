@@ -18,7 +18,7 @@ from datetime import date, datetime
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from backtest.engines.india_fno import (
     DEFAULT_LOT_SIZES,
@@ -97,6 +97,8 @@ router = APIRouter(
 
 
 class FNOChargeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     instrument: Literal["FUT", "OPT"]
     side: Literal["BUY", "SELL"]
     price: float = Field(gt=0, le=1_000_000_000)
@@ -105,6 +107,8 @@ class FNOChargeRequest(BaseModel):
 
 
 class MarginEstimateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     instrument: Literal["FUT", "OPT"]
     side: Literal["BUY", "SELL"]
     spot_price: float = Field(gt=0, le=1_000_000_000)
@@ -113,6 +117,8 @@ class MarginEstimateRequest(BaseModel):
 
 
 class OptionRowPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     strike: float = Field(gt=0, le=1_000_000_000)
     call_oi: int = Field(default=0, ge=0, le=1_000_000_000)
     put_oi: int = Field(default=0, ge=0, le=1_000_000_000)
@@ -123,6 +129,8 @@ class OptionRowPayload(BaseModel):
 
 
 class OptionsAnalyticsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     underlying: str = Field(min_length=1, max_length=32)
     spot_price: float = Field(gt=0, le=1_000_000_000)
     rows: list[OptionRowPayload] = Field(min_length=1, max_length=500)

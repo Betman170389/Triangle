@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Calculator, Calendar, Clock, ShieldCheck, Triangle, Wifi, WifiOff } from "lucide-react";
-import { INDIA_DEFAULTS, NIFTY_CORE_SYMBOLS, formatINR, normalizeIndianSymbol } from "@/lib/india";
+import { ArrowRight, Calculator, Calendar, Check, Clock, Copy, ShieldCheck, Triangle, Wifi, WifiOff } from "lucide-react";
+import { toast } from "sonner";
+import { INDIA_DEFAULTS, NIFTY_CORE_SYMBOLS, formatINR, validateIndianSymbol } from "@/lib/india";
 import {
   triangleApi,
   type TriangleBrokerSpec,
@@ -95,8 +96,18 @@ function computeLocalFNOEstimate(params: {
   price: number;
   spotPrice: number;
   quantity: number;
-}): FNOEstimate {
+}): FNOEstimate | null {
   const { instrument, side, price, spotPrice, quantity } = params;
+  if (
+    !Number.isFinite(price) ||
+    !Number.isFinite(spotPrice) ||
+    !Number.isFinite(quantity) ||
+    price <= 0 ||
+    spotPrice <= 0 ||
+    quantity <= 0
+  ) {
+    return null;
+  }
   const turnover = price * quantity;
   const brokerage = turnover > 0 ? 20 : 0;
   const isFut = instrument === "FUT";
@@ -121,6 +132,7 @@ export function IndiaDesk() {
   const [marketStatus, setMarketStatus] = useState<TriangleMarketStatus | null>(null);
   const [monthlyExpiry, setMonthlyExpiry] = useState<string | null>(null);
   const [brokers, setBrokers] = useState<TriangleBrokerSpec[]>(FALLBACK_BROKERS);
+  const [copiedPrompt, setCopiedPrompt] = useState<string | null>(null);
 
   const [symbolInput, setSymbolInput] = useState("RELIANCE");
   const [exchange, setExchange] = useState<"NSE" | "BSE">("NSE");
@@ -175,22 +187,35 @@ export function IndiaDesk() {
     return () => controller.abort();
   }, []);
 
-  const normalized = useMemo(
-    () => normalizeIndianSymbol(symbolInput, exchange),
+  const symbolCheck = useMemo(
+    () => validateIndianSymbol(symbolInput, exchange),
     [symbolInput, exchange],
   );
 
   const lotSize = LOT_SIZES[underlying] ?? 75;
   const quantity = Math.max(lots, 0) * lotSize;
 
+  const calcError = useMemo(() => {
+    if (!Number.isFinite(lots) || lots < 1 || !Number.isInteger(lots)) {
+      return "Lots must be a whole number of at least 1.";
+    }
+    if (!Number.isFinite(price) || price <= 0) {
+      return "Order price must be greater than ₹0.";
+    }
+    if (!Number.isFinite(spotPrice) || spotPrice <= 0) {
+      return "Spot price must be greater than ₹0.";
+    }
+    return null;
+  }, [lots, price, spotPrice]);
+
   const localEstimate = useMemo(
-    () => computeLocalFNOEstimate({ instrument, side, price, spotPrice, quantity }),
-    [instrument, side, price, spotPrice, quantity],
+    () => (calcError ? null : computeLocalFNOEstimate({ instrument, side, price, spotPrice, quantity })),
+    [calcError, instrument, side, price, spotPrice, quantity],
   );
 
-  // Use backend F&O charge & margin calculation when API is reachable
+  // Use backend F&O charge & margin calculation when API is reachable and inputs are valid
   useEffect(() => {
-    if (!apiConnected || quantity <= 0 || price <= 0 || spotPrice <= 0) {
+    if (!apiConnected || calcError || quantity <= 0 || price <= 0 || spotPrice <= 0) {
       setLiveEstimate(null);
       return;
     }
@@ -219,9 +244,22 @@ export function IndiaDesk() {
         setLiveEstimate(null);
       });
     return () => controller.abort();
-  }, [apiConnected, instrument, side, price, spotPrice, quantity]);
+  }, [apiConnected, calcError, instrument, side, price, spotPrice, quantity]);
 
-  const estimate = liveEstimate ?? localEstimate;
+  const estimate = calcError ? null : (liveEstimate ?? localEstimate);
+
+  const handleCopyPrompt = async (title: string, prompt: string) => {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopiedPrompt(title);
+      toast.success(`Copied workflow prompt: ${title}`);
+      window.setTimeout(() => {
+        setCopiedPrompt((prev) => (prev === title ? null : prev));
+      }, 1800);
+    } catch {
+      toast.error("Could not copy automatically. Select and copy the prompt text.");
+    }
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6">
@@ -302,9 +340,14 @@ export function IndiaDesk() {
             <span className="text-muted-foreground">Resolved:</span>
             <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
             <code className="font-mono font-semibold text-foreground">
-              {normalized || "—"}
+              {symbolCheck.valid ? symbolCheck.normalized : "—"}
             </code>
           </div>
+          {!symbolCheck.valid && symbolCheck.error && (
+            <p role="alert" className="text-xs font-medium text-amber-600 dark:text-amber-400">
+              {symbolCheck.error}
+            </p>
+          )}
           <div className="flex flex-wrap gap-1.5">
             {NIFTY_CORE_SYMBOLS.map((sym) => (
               <button
@@ -327,7 +370,7 @@ export function IndiaDesk() {
               <h2 className="text-base font-semibold text-foreground">NFO F&amp;O Charges &amp; Margin</h2>
             </div>
             <span className="text-xs text-muted-foreground">
-              {liveEstimate ? "via FastAPI" : "local estimate"}
+              {calcError ? "invalid input" : liveEstimate ? "via FastAPI" : "local estimate"}
             </span>
           </div>
 
@@ -373,8 +416,9 @@ export function IndiaDesk() {
               <input
                 type="number"
                 min={1}
+                step={1}
                 value={lots}
-                onChange={(e) => setLots(Number(e.target.value) || 0)}
+                onChange={(e) => setLots(e.target.value === "" ? 0 : Number(e.target.value))}
                 className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
               />
             </label>
@@ -382,9 +426,10 @@ export function IndiaDesk() {
               <span>Order Price (₹)</span>
               <input
                 type="number"
-                min={0}
+                min={0.05}
+                step={0.5}
                 value={price}
-                onChange={(e) => setPrice(Number(e.target.value) || 0)}
+                onChange={(e) => setPrice(e.target.value === "" ? 0 : Number(e.target.value))}
                 className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
               />
             </label>
@@ -392,44 +437,57 @@ export function IndiaDesk() {
               <span>Spot Price (₹)</span>
               <input
                 type="number"
-                min={0}
+                min={1}
+                step={50}
                 value={spotPrice}
-                onChange={(e) => setSpotPrice(Number(e.target.value) || 0)}
+                onChange={(e) => setSpotPrice(e.target.value === "" ? 0 : Number(e.target.value))}
                 className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
               />
             </label>
           </div>
 
+          {calcError && (
+            <p
+              role="alert"
+              className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-300"
+            >
+              {calcError}
+            </p>
+          )}
+
           <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted/50 p-3 text-xs sm:grid-cols-4">
-            <div><span className="text-muted-foreground">Brokerage</span><div className="font-mono font-medium">{formatINR(estimate.brokerage)}</div></div>
-            <div><span className="text-muted-foreground">STT</span><div className="font-mono font-medium">{formatINR(estimate.stt)}</div></div>
-            <div><span className="text-muted-foreground">NSE Txn</span><div className="font-mono font-medium">{formatINR(estimate.exchange_txn)}</div></div>
-            <div><span className="text-muted-foreground">Stamp Duty</span><div className="font-mono font-medium">{formatINR(estimate.stamp_duty)}</div></div>
-            <div><span className="text-muted-foreground">SEBI Fee</span><div className="font-mono font-medium">{formatINR(estimate.sebi_fee, 4)}</div></div>
-            <div><span className="text-muted-foreground">GST (18%)</span><div className="font-mono font-medium">{formatINR(estimate.gst)}</div></div>
-            <div><span className="text-muted-foreground">Total Charges</span><div className="font-mono font-semibold text-foreground">{formatINR(estimate.total)}</div></div>
-            <div><span className="text-muted-foreground">Est. Margin</span><div className="font-mono font-semibold text-foreground">{formatINR(estimate.margin, 0)}</div></div>
+            <div><span className="text-muted-foreground">Brokerage</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.brokerage) : "—"}</div></div>
+            <div><span className="text-muted-foreground">STT</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.stt) : "—"}</div></div>
+            <div><span className="text-muted-foreground">NSE Txn</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.exchange_txn) : "—"}</div></div>
+            <div><span className="text-muted-foreground">Stamp Duty</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.stamp_duty) : "—"}</div></div>
+            <div><span className="text-muted-foreground">SEBI Fee</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.sebi_fee, 4) : "—"}</div></div>
+            <div><span className="text-muted-foreground">GST (18%)</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.gst) : "—"}</div></div>
+            <div><span className="text-muted-foreground">Total Charges</span><div className="font-mono font-semibold text-foreground">{estimate ? formatINR(estimate.total) : "—"}</div></div>
+            <div><span className="text-muted-foreground">Est. Margin</span><div className="font-mono font-semibold text-foreground">{estimate ? formatINR(estimate.margin, 0) : "—"}</div></div>
           </div>
         </section>
       </div>
 
       {/* Brokers & Starter Prompts */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="space-y-3 rounded-xl border border-border/60 bg-card p-5">
+        <section className="min-w-0 space-y-3 rounded-xl border border-border/60 bg-card p-5">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
             <h2 className="text-base font-semibold text-foreground">Indian Broker Readiness</h2>
           </div>
           <div className="divide-y divide-border/50 text-sm">
             {brokers.map((b) => (
-              <div key={b.id} className="flex items-center justify-between gap-3 py-2.5">
-                <div className="min-w-0">
+              <div
+                key={b.id}
+                className="flex flex-col items-start gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+              >
+                <div className="min-w-0 flex-1">
                   <div className="font-medium text-foreground">{b.name}</div>
-                  <div className="truncate font-mono text-xs text-muted-foreground">
+                  <div className="break-all font-mono text-xs text-muted-foreground">
                     {b.env_vars.length > 0 ? b.env_vars.join(", ") : "Built-in (Simulated)"}
                   </div>
                 </div>
-                <span className="shrink-0 rounded-full border border-border/60 bg-background px-2.5 py-0.5 text-xs">
+                <span className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background px-2.5 py-0.5 text-xs">
                   {b.id === "paper" ? "Default Active" : b.live_supported ? "Adapter Ready" : "Config Ready"}
                 </span>
               </div>
@@ -437,15 +495,41 @@ export function IndiaDesk() {
           </div>
         </section>
 
-        <section className="space-y-3 rounded-xl border border-border/60 bg-card p-5">
-          <h2 className="text-base font-semibold text-foreground">Starter AI Workflows (India)</h2>
+        <section className="min-w-0 space-y-3 rounded-xl border border-border/60 bg-card p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-foreground">Starter AI Workflows (India)</h2>
+            <span className="text-xs text-muted-foreground">Click to copy prompt</span>
+          </div>
           <div className="space-y-2">
-            {STARTER_PROMPTS.map((item) => (
-              <div key={item.title} className="rounded-lg border border-border/50 bg-background p-3">
-                <div className="text-sm font-medium text-foreground">{item.title}</div>
-                <p className="mt-0.5 text-xs text-muted-foreground">{item.prompt}</p>
-              </div>
-            ))}
+            {STARTER_PROMPTS.map((item) => {
+              const isCopied = copiedPrompt === item.title;
+              return (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => handleCopyPrompt(item.title, item.prompt)}
+                  className="group flex w-full items-start justify-between gap-3 rounded-lg border border-border/50 bg-background p-3 text-left transition-colors hover:border-primary/50 hover:bg-muted/40 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-foreground">{item.title}</div>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{item.prompt}</p>
+                  </div>
+                  <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md border border-border/60 bg-card px-2 py-1 text-[11px] font-medium text-muted-foreground group-hover:text-foreground">
+                    {isCopied ? (
+                      <>
+                        <Check className="h-3 w-3 text-emerald-500" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        Copy
+                      </>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
       </div>
