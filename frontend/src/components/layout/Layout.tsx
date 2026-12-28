@@ -30,7 +30,7 @@ export function Layout() {
     : pathname === "/compare" ? t("compare.title")
     : pathname === "/history-storage" ? t("history.title")
     : pathname === "/about" ? t("layout.about")
-    : "Vibe-Trading";
+    : "Triangle";
   const navigate = useNavigate();
   useEffect(() => {
     if (/^#\/settings(?:\?|$)/.test(hash)) navigate(hash.slice(1), { replace: true });
@@ -125,7 +125,7 @@ export function Layout() {
   useEffect(() => {
     const apply = () => {
       if (!(document.hidden && document.title.startsWith("● ")))
-        document.title = `${browserTitle} · Vibe-Trading`;
+        document.title = `${browserTitle} · Triangle`;
     };
     apply();
     // The chat restores a completion notification on this same event. The
@@ -171,7 +171,7 @@ export function Layout() {
         aria-modal={drawerOpen || undefined}
         inert={paletteOpen || (drawerPresent && !drawerOpen) || undefined}
         id="shell-sidebar"
-        aria-label={t('layout.sidebar', { defaultValue: 'Vibe-Trading sidebar' })}
+        aria-label={t('layout.sidebar', { defaultValue: 'Triangle sidebar' })}
         className={cn(
           "flex shrink-0 border-e border-border/60 bg-sidebar",
           drawerPresent ? "overlay-drawer liquid-glass-modal fixed inset-y-0 start-0 z-50 w-[min(21rem,calc(100vw-1.5rem))] flex-col" : "max-md:hidden"

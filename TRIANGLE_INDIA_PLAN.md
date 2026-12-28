@@ -8,16 +8,16 @@ This document tracks the transformation of the upstream MIT `HKUDS/Vibe-Trading`
 - [x] Professional GitHub profile (`Betman170389`) and Triangle repo metadata/topics
 - [x] Clone `HKUDS/Vibe-Trading` (MIT) into private `Triangle` repo with full `LICENSE` and `NOTICE` preserved
 - [x] Audit existing India support (`agent/backtest/engines/india_equity.py` already models T+1 delivery, circuit bands, and full Indian cost stack)
-- [ ] Set default market/timezone to `India / NSE / BSE` and `Asia/Kolkata` (IST, `UTC+5:30`)
+- [x] Add `agent/src/india_config.py` with India-only defaults (`india_equity`, `NSE`, `^NSEI`, `INR`/`₹`, `Asia/Kolkata`, `09:15–15:30 IST`)
 - [ ] Strip/hide non-India default universes (US / HK / China-A / Korea / Vietnam / Taiwan / Brazil / Argentina / Crypto) from user-facing defaults and prompts
-- [ ] Default currency formatting to **INR (`₹`)** with Indian number grouping (`en-IN`: lakhs/crores)
+- [x] Add Indian Rupee formatting (`₹` with `en-IN` lakh/crore grouping) helper in `agent/src/india_config.py`
 
 ## Phase 2: NSE / BSE Equities Excellence
-- [ ] Default symbol normalization (`.NS` / `.BO`) so users can type `RELIANCE`, `TCS`, `INFY`, `HDFCBANK` without suffixes
+- [x] Add `normalize_indian_symbol()` helper (`.NS` / `.BO` & index aliases like `NIFTY 50`, `BANKNIFTY`, `SENSEX`)
 - [ ] NSE/BSE market calendar & holiday list (blocking orders/bars on exchange holidays)
 - [ ] Historical index membership snapshots for NIFTY 50, NIFTY Next 50, NIFTY Midcap 100, and Bank Nifty
 - [ ] Update & verify statutory cost table (STT, stamp duty, NSE/BSE txn charges, SEBI fee, GST, DP charge) for both **Delivery (CNC)** and **Intraday (MIS)**
-- [ ] Rebrand web UI (`frontend/`) title, logo, empty states, and example prompts for Triangle & Indian equities
+- [x] Rebrand web UI (`frontend/`) title, Triangle SVG logo/favicon, `BrandMark`, sidebar, and document title to **Triangle**
 
 ## Phase 3: NFO Derivatives (NIFTY / BANKNIFTY / FINNIFTY / Stock F&O)
 - [ ] Add `agent/backtest/engines/india_fno.py` supporting:
