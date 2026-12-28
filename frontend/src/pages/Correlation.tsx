@@ -45,7 +45,7 @@ export function Correlation() {
 
 function CorrelationAnalysis() {
   const [draft, setDraft] = useAnalysisState("correlation", {
-    codes: "000001.SZ,600519.SH,000858.SZ,601318.SH", days: 90,
+    codes: "RELIANCE.NS,TCS.NS,HDFCBANK.NS,INFY.NS", days: 90,
     method: "pearson" as "pearson" | "spearman", showRegime: false,
     result: null as CorrelationAnalysisResponse | null, resultQuery: "", computedAt: "",
   });
@@ -120,7 +120,7 @@ function CorrelationAnalysis() {
               invalidateResult();
               setCodes(e.target.value);
             }}
-            placeholder="000001.SZ,600519.SH,000858.SZ"
+            placeholder="RELIANCE.NS,TCS.NS,HDFCBANK.NS"
             className="w-full px-3 py-2 rounded-md border bg-background text-sm"
           />
           <p className="text-xs text-muted-foreground">
