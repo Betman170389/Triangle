@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Calculator, Clock, ShieldCheck, Triangle } from "lucide-react";
+import { ArrowRight, Calculator, Calendar, Clock, ShieldCheck, Triangle, Wifi, WifiOff } from "lucide-react";
 import { INDIA_DEFAULTS, NIFTY_CORE_SYMBOLS, formatINR, normalizeIndianSymbol } from "@/lib/india";
+import {
+  triangleApi,
+  type TriangleBrokerSpec,
+  type TriangleMarketStatus,
+} from "@/lib/triangleApi";
 
 interface FNOEstimate {
   turnover: number;
@@ -22,12 +27,47 @@ const LOT_SIZES: Record<string, number> = {
   NIFTYNXT50: 25,
 };
 
-const BROKERS = [
-  { id: "paper", name: "Triangle Paper Broker", envVars: "Built-in (Simulated)", mode: "Default Active" },
-  { id: "zerodha", name: "Zerodha Kite Connect", envVars: "KITE_API_KEY, KITE_API_SECRET, KITE_ACCESS_TOKEN", mode: "Local Config Ready" },
-  { id: "dhan", name: "Dhan HQ", envVars: "DHAN_CLIENT_ID, DHAN_ACCESS_TOKEN", mode: "Local Config Ready" },
-  { id: "fyers", name: "Fyers API v3", envVars: "FYERS_APP_ID, FYERS_SECRET_KEY, FYERS_ACCESS_TOKEN", mode: "Local Config Ready" },
-  { id: "angelone", name: "Angel One SmartAPI", envVars: "ANGEL_API_KEY, ANGEL_CLIENT_ID, ANGEL_TOTP_SECRET", mode: "Local Config Ready" },
+const FALLBACK_BROKERS: TriangleBrokerSpec[] = [
+  {
+    id: "paper",
+    name: "Triangle Paper Broker (Simulated)",
+    segments: ["NSE", "BSE", "NFO"],
+    env_vars: [],
+    docs_url: "",
+    live_supported: false,
+  },
+  {
+    id: "zerodha",
+    name: "Zerodha Kite Connect",
+    segments: ["NSE", "BSE", "NFO"],
+    env_vars: ["KITE_API_KEY", "KITE_API_SECRET", "KITE_ACCESS_TOKEN"],
+    docs_url: "https://kite.trade/docs/connect/v3/",
+    live_supported: true,
+  },
+  {
+    id: "dhan",
+    name: "Dhan HQ",
+    segments: ["NSE", "BSE", "NFO"],
+    env_vars: ["DHAN_CLIENT_ID", "DHAN_ACCESS_TOKEN"],
+    docs_url: "https://dhanhq.co/docs/v2/",
+    live_supported: true,
+  },
+  {
+    id: "fyers",
+    name: "Fyers API v3",
+    segments: ["NSE", "BSE", "NFO"],
+    env_vars: ["FYERS_APP_ID", "FYERS_SECRET_KEY", "FYERS_ACCESS_TOKEN"],
+    docs_url: "https://myapi.fyers.in/docsv3",
+    live_supported: true,
+  },
+  {
+    id: "angelone",
+    name: "Angel One SmartAPI",
+    segments: ["NSE", "BSE", "NFO"],
+    env_vars: ["ANGEL_API_KEY", "ANGEL_CLIENT_ID", "ANGEL_TOTP_SECRET"],
+    docs_url: "https://smartapi.angelbroking.com/docs",
+    live_supported: true,
+  },
 ];
 
 const STARTER_PROMPTS = [
@@ -77,6 +117,11 @@ function computeLocalFNOEstimate(params: {
 
 export function IndiaDesk() {
   const [istClock, setIstClock] = useState("");
+  const [apiConnected, setApiConnected] = useState(false);
+  const [marketStatus, setMarketStatus] = useState<TriangleMarketStatus | null>(null);
+  const [monthlyExpiry, setMonthlyExpiry] = useState<string | null>(null);
+  const [brokers, setBrokers] = useState<TriangleBrokerSpec[]>(FALLBACK_BROKERS);
+
   const [symbolInput, setSymbolInput] = useState("RELIANCE");
   const [exchange, setExchange] = useState<"NSE" | "BSE">("NSE");
 
@@ -86,6 +131,7 @@ export function IndiaDesk() {
   const [lots, setLots] = useState(1);
   const [price, setPrice] = useState(120);
   const [spotPrice, setSpotPrice] = useState(25000);
+  const [liveEstimate, setLiveEstimate] = useState<FNOEstimate | null>(null);
 
   useEffect(() => {
     const updateClock = () => {
@@ -108,6 +154,27 @@ export function IndiaDesk() {
     return () => window.clearInterval(timer);
   }, []);
 
+  // Load live market status, current monthly expiry, and broker specs from FastAPI
+  useEffect(() => {
+    const controller = new AbortController();
+    const now = new Date();
+    Promise.all([
+      triangleApi.getMarketStatus(controller.signal),
+      triangleApi.getMonthlyExpiry(now.getFullYear(), now.getMonth() + 1, controller.signal),
+      triangleApi.getBrokers(controller.signal),
+    ])
+      .then(([status, exp, brokerRes]) => {
+        setMarketStatus(status);
+        setMonthlyExpiry(exp.expiry);
+        if (brokerRes.brokers.length > 0) setBrokers(brokerRes.brokers);
+        setApiConnected(true);
+      })
+      .catch(() => {
+        setApiConnected(false);
+      });
+    return () => controller.abort();
+  }, []);
+
   const normalized = useMemo(
     () => normalizeIndianSymbol(symbolInput, exchange),
     [symbolInput, exchange],
@@ -116,10 +183,45 @@ export function IndiaDesk() {
   const lotSize = LOT_SIZES[underlying] ?? 75;
   const quantity = Math.max(lots, 0) * lotSize;
 
-  const estimate = useMemo(
+  const localEstimate = useMemo(
     () => computeLocalFNOEstimate({ instrument, side, price, spotPrice, quantity }),
     [instrument, side, price, spotPrice, quantity],
   );
+
+  // Use backend F&O charge & margin calculation when API is reachable
+  useEffect(() => {
+    if (!apiConnected || quantity <= 0 || price <= 0 || spotPrice <= 0) {
+      setLiveEstimate(null);
+      return;
+    }
+    const controller = new AbortController();
+    Promise.all([
+      triangleApi.calculateFNOCharges({ instrument, side, price, quantity }, controller.signal),
+      triangleApi.estimateMargin(
+        { instrument, side, spot_price: spotPrice, quantity, option_premium: price },
+        controller.signal,
+      ),
+    ])
+      .then(([charges, marginRes]) => {
+        setLiveEstimate({
+          turnover: charges.turnover,
+          brokerage: charges.brokerage,
+          stt: charges.stt,
+          exchange_txn: charges.exchange_txn,
+          sebi_fee: charges.sebi_fee,
+          stamp_duty: charges.stamp_duty,
+          gst: charges.gst,
+          total: charges.total,
+          margin: marginRes.estimated_margin_inr,
+        });
+      })
+      .catch(() => {
+        setLiveEstimate(null);
+      });
+    return () => controller.abort();
+  }, [apiConnected, instrument, side, price, spotPrice, quantity]);
+
+  const estimate = liveEstimate ?? localEstimate;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6">
@@ -138,12 +240,40 @@ export function IndiaDesk() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-card px-3 py-2 text-sm">
-          <Clock className="h-4 w-4 text-amber-500" />
-          <span className="font-mono font-medium">{istClock} IST</span>
-          <span className="text-muted-foreground">
-            · Session {INDIA_DEFAULTS.marketOpenIST}–{INDIA_DEFAULTS.marketCloseIST}
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-lg border border-border/60 bg-card px-2.5 py-2 text-xs">
+            {apiConnected ? (
+              <>
+                <Wifi className="h-3.5 w-3.5 text-emerald-500" />
+                <span className="font-medium text-emerald-600 dark:text-emerald-400">Live API</span>
+              </>
+            ) : (
+              <>
+                <WifiOff className="h-3.5 w-3.5 text-amber-500" />
+                <span className="text-muted-foreground">Local Fallback</span>
+              </>
+            )}
+          </div>
+          <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-card px-3 py-2 text-sm">
+            <Clock className="h-4 w-4 text-amber-500" />
+            <span className="font-mono font-medium">{istClock} IST</span>
+            <span className="text-muted-foreground">
+              · {marketStatus
+                ? marketStatus.is_market_open
+                  ? "Market Open"
+                  : marketStatus.is_pre_open
+                    ? "Pre-Open"
+                    : "Market Closed"
+                : `${INDIA_DEFAULTS.marketOpenIST}–${INDIA_DEFAULTS.marketCloseIST}`}
+            </span>
+          </div>
+          {monthlyExpiry && (
+            <div className="flex items-center gap-1.5 rounded-lg border border-border/60 bg-card px-3 py-2 text-xs">
+              <Calendar className="h-3.5 w-3.5 text-primary" />
+              <span className="text-muted-foreground">Monthly Expiry:</span>
+              <span className="font-mono font-medium">{monthlyExpiry}</span>
+            </div>
+          )}
         </div>
       </header>
 
@@ -191,9 +321,14 @@ export function IndiaDesk() {
 
         {/* F&O Charges & Margin Calculator */}
         <section className="space-y-4 rounded-xl border border-border/60 bg-card p-5">
-          <div className="flex items-center gap-2">
-            <Calculator className="h-4 w-4 text-primary" />
-            <h2 className="text-base font-semibold text-foreground">NFO F&amp;O Charges &amp; Margin</h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Calculator className="h-4 w-4 text-primary" />
+              <h2 className="text-base font-semibold text-foreground">NFO F&amp;O Charges &amp; Margin</h2>
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {liveEstimate ? "via FastAPI" : "local estimate"}
+            </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -286,14 +421,16 @@ export function IndiaDesk() {
             <h2 className="text-base font-semibold text-foreground">Indian Broker Readiness</h2>
           </div>
           <div className="divide-y divide-border/50 text-sm">
-            {BROKERS.map((b) => (
+            {brokers.map((b) => (
               <div key={b.id} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="min-w-0">
                   <div className="font-medium text-foreground">{b.name}</div>
-                  <div className="truncate font-mono text-xs text-muted-foreground">{b.envVars}</div>
+                  <div className="truncate font-mono text-xs text-muted-foreground">
+                    {b.env_vars.length > 0 ? b.env_vars.join(", ") : "Built-in (Simulated)"}
+                  </div>
                 </div>
                 <span className="shrink-0 rounded-full border border-border/60 bg-background px-2.5 py-0.5 text-xs">
-                  {b.mode}
+                  {b.id === "paper" ? "Default Active" : b.live_supported ? "Adapter Ready" : "Config Ready"}
                 </span>
               </div>
             ))}

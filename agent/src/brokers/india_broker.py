@@ -57,7 +57,7 @@ SUPPORTED_BROKERS: dict[str, BrokerSpec] = {
         segments=("NSE", "BSE", "NFO"),
         env_vars=("KITE_API_KEY", "KITE_API_SECRET", "KITE_ACCESS_TOKEN"),
         docs_url="https://kite.trade/docs/connect/v3/",
-        live_supported=False,
+        live_supported=True,
     ),
     "dhan": BrokerSpec(
         id="dhan",
@@ -65,7 +65,7 @@ SUPPORTED_BROKERS: dict[str, BrokerSpec] = {
         segments=("NSE", "BSE", "NFO"),
         env_vars=("DHAN_CLIENT_ID", "DHAN_ACCESS_TOKEN"),
         docs_url="https://dhanhq.co/docs/v2/",
-        live_supported=False,
+        live_supported=True,
     ),
     "fyers": BrokerSpec(
         id="fyers",
@@ -73,15 +73,15 @@ SUPPORTED_BROKERS: dict[str, BrokerSpec] = {
         segments=("NSE", "BSE", "NFO"),
         env_vars=("FYERS_APP_ID", "FYERS_SECRET_KEY", "FYERS_ACCESS_TOKEN"),
         docs_url="https://myapi.fyers.in/docsv3",
-        live_supported=False,
+        live_supported=True,
     ),
     "angelone": BrokerSpec(
         id="angelone",
         name="Angel One SmartAPI",
         segments=("NSE", "BSE", "NFO"),
-        env_vars=("ANGEL_API_KEY", "ANGEL_CLIENT_ID", "ANGEL_TOTP_SECRET"),
+        env_vars=("ANGEL_API_KEY", "ANGEL_JWT_TOKEN", "ANGEL_CLIENT_ID"),
         docs_url="https://smartapi.angelbroking.com/docs",
-        live_supported=False,
+        live_supported=True,
     ),
 }
 
