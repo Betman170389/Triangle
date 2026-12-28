@@ -305,6 +305,10 @@ register_options_routes(app)
 from src.api.market_routes import router as market_router  # noqa: E402
 app.include_router(market_router)
 
+# --- Triangle India-only endpoints (NSE, BSE & NFO) ---
+from src.api.triangle_routes import router as triangle_router  # noqa: E402
+app.include_router(triangle_router)
+
 from src.api.shannon_routes import register_shannon_routes  # noqa: E402
 register_shannon_routes(app, require_auth)
 
