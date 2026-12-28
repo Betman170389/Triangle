@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import time as _time
 from pathlib import Path
@@ -435,6 +436,17 @@ class AgentRuntime:
             recorded_user = messages[-1]
         elif self._system_prompt is None:
             messages = context.build_messages(llm_user_message, history)
+            if os.environ.get("TRIANGLE_INDIA_ONLY", "true").strip().lower() in ("1", "true", "yes"):
+                from src.triangle_prompts import TRIANGLE_SYSTEM_PROMPT
+                if messages and messages[0].get("role") == "system":
+                    base_sys = str(messages[0].get("content", ""))
+                    if "Triangle" not in base_sys:
+                        messages[0] = {
+                            **messages[0],
+                            "content": f"{TRIANGLE_SYSTEM_PROMPT}\n\n{base_sys}",
+                        }
+                else:
+                    messages.insert(0, {"role": "system", "content": TRIANGLE_SYSTEM_PROMPT})
             recorded_user = messages[-1]
         else:
             recorded_user = {"role": "user", "content": llm_user_message}

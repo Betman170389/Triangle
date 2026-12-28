@@ -185,3 +185,31 @@ def post_options_analytics(payload: OptionsAnalyticsRequest) -> dict[str, object
 def get_brokers() -> dict[str, object]:
     """List supported Indian brokers and their local-only env variable requirements."""
     return {"brokers": list_supported_brokers()}
+
+
+@router.get("/registry")
+def get_india_registry() -> dict[str, object]:
+    """Return India-filtered Desk roles, team templates, and skills."""
+    from src.india_registry import get_india_registry_summary
+    return get_india_registry_summary()
+
+
+@router.get("/fno-universe")
+def get_fno_universe(
+    include_indices: bool = Query(True),
+    include_stocks: bool = Query(True),
+) -> dict[str, object]:
+    """Return NSE F&O index and stock lot-size universe."""
+    from src.india_fno_universe import list_fno_symbols
+    symbols = list_fno_symbols(
+        include_indices=include_indices,
+        include_stocks=include_stocks,
+    )
+    return {"count": len(symbols), "symbols": symbols}
+
+
+@router.get("/option-chain-feeds")
+def get_option_chain_feeds() -> dict[str, object]:
+    """List supported live NFO option-chain feed adapters."""
+    from src.brokers.option_chain_feed import supported_option_chain_feeds
+    return {"feeds": supported_option_chain_feeds()}
