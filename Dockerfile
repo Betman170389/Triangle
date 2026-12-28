@@ -59,10 +59,10 @@ RUN pip install --no-cache-dir --no-deps -e .
 FROM python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3 AS runtime
 # python:3.11-slim digest resolved 2026-07-13
 
-LABEL org.opencontainers.image.title="Vibe-Trading" \
-    org.opencontainers.image.description="Natural-language finance research AI agent with backtesting" \
-    org.opencontainers.image.version="0.1.21" \
-    org.opencontainers.image.source="https://github.com/HKUDS/Vibe-Trading" \
+LABEL org.opencontainers.image.title="Triangle" \
+    org.opencontainers.image.description="AI-native trading and quantitative research platform for Indian markets (NSE, BSE & NFO)" \
+    org.opencontainers.image.version="1.0.0" \
+    org.opencontainers.image.source="https://github.com/Betman170389/Triangle" \
     org.opencontainers.image.licenses="MIT"
 
 WORKDIR /app

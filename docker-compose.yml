@@ -40,14 +40,7 @@ services:
     # --- Runtime hardening (VT-007) ---
     cap_drop:
       - ALL
-    # SETUID/SETGID let runner.py drop LLM-generated-code subprocesses to the
-    # vibe-sandbox user, but only when the server runs as root: the image runs
-    # as `vibe`, and Docker grants cap_add to root alone, so with the default
-    # USER that drop fails (logged). Those subprocesses and swarm node shells are
-    # confined by Landlock instead, which needs no capability.
-    cap_add:
-      - SETUID
-      - SETGID
+    # Non-root container uses Landlock for subprocess confinement.
     security_opt:
       - "no-new-privileges:true"
     read_only: true

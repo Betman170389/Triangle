@@ -830,7 +830,7 @@
       "news": "Browse market news, newest first.",
       "portfolio": "See balances and holdings across connected accounts.",
       "alphaZoo": "Explore stock-selection signals and evaluate their historical performance.",
-      "optionsLab": "Build option strategies, explore payoff and risk, and browse US option chains.",
+      "optionsLab": "Build option strategies, explore payoff and risk, and browse NSE/NFO option chains.",
       "correlation": "Compare how assets move together.",
       "scheduled": "Repeat a research task on a schedule.",
       "runtime": "Check broker connections and trading runtime status.",
