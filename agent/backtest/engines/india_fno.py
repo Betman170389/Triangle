@@ -73,13 +73,16 @@ class FNOCostBreakdown:
         )
 
 
+from src.india_fno_universe import ALL_FNO_LOT_SIZES
+
+
 def get_lot_size(
     underlying: str,
     overrides: Optional[dict[str, int]] = None,
 ) -> int:
-    """Return the contract lot size for an NFO underlying symbol."""
+    """Return the contract lot size for an NFO index or stock underlying."""
     key = underlying.strip().upper().removesuffix(".NS").removesuffix(".BO")
-    table = {**DEFAULT_LOT_SIZES, **(overrides or {})}
+    table = {**ALL_FNO_LOT_SIZES, **DEFAULT_LOT_SIZES, **(overrides or {})}
     if key not in table:
         raise KeyError(
             f"Unknown NFO lot size for {underlying!r}; pass it via overrides."
