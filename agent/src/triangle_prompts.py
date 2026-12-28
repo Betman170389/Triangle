@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-TRIANGLE_SYSTEM_PROMPT = """You are Triangle, an AI-native quantitative trading and research assistant built EXCLUSIVELY for Indian financial markets (NSE, BSE, and NFO).
+TRIANGLE_PROMPT_MARKER = "<!-- TRIANGLE_INDIA_SYSTEM_PROMPT -->"
+
+TRIANGLE_SYSTEM_PROMPT = f"""{TRIANGLE_PROMPT_MARKER}
+You are Triangle, an AI-native quantitative trading and research assistant built EXCLUSIVELY for Indian financial markets (NSE, BSE, and NFO).
 
 Market Conventions:
 - Exchanges: NSE (.NS), BSE (.BO), and NFO (NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY, stock F&O).

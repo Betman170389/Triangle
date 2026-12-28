@@ -1,4 +1,4 @@
-"""Unified Indian broker interface, specs, and safe paper-trading engine.
+"""Unified Indian broker interface, specs, and persistent paper-trading engine.
 
 Supports configuring Indian brokers (Zerodha Kite Connect, Dhan HQ, Fyers,
 Angel One SmartAPI) while keeping **Paper Trading** as the safe default with
@@ -8,14 +8,18 @@ hard risk rails:
   - IST market-hours check (with optional override for simulation/testing)
   - Statutory charge deduction on every fill
   - Immutable reasoning audit trail
+  - Optional SQLite persistence (survives restarts when ``db_path`` is set)
 """
 
 from __future__ import annotations
 
+import sqlite3
 import uuid
-from dataclasses import dataclass, field
+from contextlib import closing
+from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal, Optional
+from pathlib import Path
+from typing import Literal, Optional, Union
 
 from backtest.engines.india_fno import FNOCostSchedule, calculate_fno_charges
 from src.india_calendar import IST, is_market_open_ist
@@ -123,6 +127,7 @@ class OrderRequest:
     price: float
     product: ProductType = "CNC"
     reasoning: str = ""
+    client_order_id: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -184,13 +189,18 @@ def _estimate_equity_charges(side: SideType, turnover: float, product: ProductTy
 
 
 class PaperIndiaBroker:
-    """Safe, local paper-trading broker for Indian equities and F&O."""
+    """Safe, local paper-trading broker for Indian equities and F&O.
+
+    When ``db_path`` is supplied, cash balance, open positions, fills,
+    idempotency keys, and the immutable audit log persist in SQLite.
+    """
 
     def __init__(
         self,
         initial_cash_inr: float = 1_000_000.0,
         risk_config: Optional[BrokerRiskConfig] = None,
         fno_schedule: Optional[FNOCostSchedule] = None,
+        db_path: Optional[Union[str, Path]] = None,
     ) -> None:
         if initial_cash_inr < 0:
             raise ValueError("initial_cash_inr must be non-negative")
@@ -200,38 +210,178 @@ class PaperIndiaBroker:
         self.positions: dict[str, Position] = {}
         self.fills: list[OrderFill] = []
         self.audit_log: list[AuditEntry] = []
+        self._seen_client_ids: set[str] = set()
+        self.db_path: Optional[Path] = Path(db_path) if db_path is not None else None
+        if self.db_path is not None:
+            self._init_db()
+            self._load_state()
+
+    def _connect(self) -> sqlite3.Connection:
+        assert self.db_path is not None
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(self.db_path), timeout=30)
+        conn.execute("PRAGMA journal_mode=WAL;")
+        return conn
+
+    def _init_db(self) -> None:
+        with closing(self._connect()) as conn, conn:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS paper_account (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    cash_inr REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS paper_positions (
+                    symbol TEXT PRIMARY KEY,
+                    exchange TEXT NOT NULL,
+                    segment TEXT NOT NULL,
+                    quantity INTEGER NOT NULL,
+                    avg_price REAL NOT NULL,
+                    realized_pnl REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS paper_fills (
+                    order_id TEXT PRIMARY KEY,
+                    client_order_id TEXT UNIQUE,
+                    symbol TEXT NOT NULL,
+                    exchange TEXT NOT NULL,
+                    segment TEXT NOT NULL,
+                    side TEXT NOT NULL,
+                    quantity INTEGER NOT NULL,
+                    price REAL NOT NULL,
+                    gross_value REAL NOT NULL,
+                    charges REAL NOT NULL,
+                    net_cash_delta REAL NOT NULL,
+                    timestamp_ist TEXT NOT NULL,
+                    product TEXT NOT NULL,
+                    reasoning TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS paper_audit_log (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    timestamp_ist TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    symbol TEXT NOT NULL,
+                    side TEXT NOT NULL,
+                    quantity INTEGER NOT NULL,
+                    price REAL NOT NULL,
+                    reason TEXT NOT NULL,
+                    order_id TEXT
+                );
+                """
+            )
+            row = conn.execute("SELECT cash_inr FROM paper_account WHERE id = 1").fetchone()
+            if row is None:
+                conn.execute(
+                    "INSERT INTO paper_account (id, cash_inr) VALUES (1, ?)",
+                    (self.cash_inr,),
+                )
+
+    def _load_state(self) -> None:
+        with closing(self._connect()) as conn:
+            row = conn.execute("SELECT cash_inr FROM paper_account WHERE id = 1").fetchone()
+            if row is not None:
+                self.cash_inr = float(row[0])
+            for sym, ex, seg, qty, avg_p, rpnl in conn.execute(
+                "SELECT symbol, exchange, segment, quantity, avg_price, realized_pnl FROM paper_positions"
+            ):
+                self.positions[sym] = Position(
+                    symbol=sym, exchange=ex, segment=seg, quantity=int(qty),
+                    avg_price=float(avg_p), realized_pnl=float(rpnl),
+                )
+            for rec in conn.execute(
+                "SELECT order_id, client_order_id, symbol, exchange, segment, side, quantity, price, "
+                "gross_value, charges, net_cash_delta, timestamp_ist, product, reasoning "
+                "FROM paper_fills ORDER BY rowid ASC"
+            ):
+                if rec[1]:
+                    self._seen_client_ids.add(rec[1])
+                self.fills.append(
+                    OrderFill(
+                        order_id=rec[0], symbol=rec[2], exchange=rec[3], segment=rec[4],
+                        side=rec[5], quantity=int(rec[6]), price=float(rec[7]),
+                        gross_value=float(rec[8]), charges=float(rec[9]),
+                        net_cash_delta=float(rec[10]), timestamp_ist=rec[11],
+                        product=rec[12], reasoning=rec[13],
+                    )
+                )
+            for rec in conn.execute(
+                "SELECT timestamp_ist, status, symbol, side, quantity, price, reason, order_id "
+                "FROM paper_audit_log ORDER BY id ASC"
+            ):
+                self.audit_log.append(
+                    AuditEntry(
+                        timestamp_ist=rec[0], status=rec[1], symbol=rec[2], side=rec[3],
+                        quantity=int(rec[4]), price=float(rec[5]), reason=rec[6], order_id=rec[7],
+                    )
+                )
+
+    def _persist_audit(self, entry: AuditEntry) -> None:
+        if self.db_path is None:
+            return
+        with closing(self._connect()) as conn, conn:
+            conn.execute(
+                "INSERT INTO paper_audit_log (timestamp_ist, status, symbol, side, quantity, price, reason, order_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (entry.timestamp_ist, entry.status, entry.symbol, entry.side,
+                 entry.quantity, entry.price, entry.reason, entry.order_id),
+            )
+
+    def _persist_fill(self, fill: OrderFill, pos: Position, entry: AuditEntry, client_order_id: Optional[str]) -> None:
+        if self.db_path is None:
+            return
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE paper_account SET cash_inr = ? WHERE id = 1", (self.cash_inr,))
+            conn.execute(
+                "INSERT INTO paper_positions (symbol, exchange, segment, quantity, avg_price, realized_pnl) "
+                "VALUES (?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(symbol) DO UPDATE SET quantity=excluded.quantity, avg_price=excluded.avg_price, realized_pnl=excluded.realized_pnl",
+                (pos.symbol, pos.exchange, pos.segment, pos.quantity, pos.avg_price, pos.realized_pnl),
+            )
+            conn.execute(
+                "INSERT INTO paper_fills (order_id, client_order_id, symbol, exchange, segment, side, quantity, price, "
+                "gross_value, charges, net_cash_delta, timestamp_ist, product, reasoning) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (fill.order_id, client_order_id, fill.symbol, fill.exchange, fill.segment,
+                 fill.side, fill.quantity, fill.price, fill.gross_value, fill.charges,
+                 fill.net_cash_delta, fill.timestamp_ist, fill.product, fill.reasoning),
+            )
+            conn.execute(
+                "INSERT INTO paper_audit_log (timestamp_ist, status, symbol, side, quantity, price, reason, order_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (entry.timestamp_ist, entry.status, entry.symbol, entry.side,
+                 entry.quantity, entry.price, entry.reason, entry.order_id),
+            )
 
     def engage_kill_switch(self, reason: str = "Manual halt") -> None:
         """Immediately block all subsequent orders."""
         self.risk.kill_switch_engaged = True
-        self.audit_log.append(
-            AuditEntry(
-                timestamp_ist=datetime.now(tz=IST).isoformat(),
-                status="REJECTED",
-                symbol="*",
-                side="HALT",
-                quantity=0,
-                price=0.0,
-                reason=f"Kill switch engaged: {reason}",
-            )
+        entry = AuditEntry(
+            timestamp_ist=datetime.now(tz=IST).isoformat(),
+            status="REJECTED",
+            symbol="*",
+            side="HALT",
+            quantity=0,
+            price=0.0,
+            reason=f"Kill switch engaged: {reason}",
         )
+        self.audit_log.append(entry)
+        self._persist_audit(entry)
 
     def reset_kill_switch(self) -> None:
         """Re-enable paper orders after review."""
         self.risk.kill_switch_engaged = False
 
     def _reject(self, order: OrderRequest, now_iso: str, reason: str) -> None:
-        self.audit_log.append(
-            AuditEntry(
-                timestamp_ist=now_iso,
-                status="REJECTED",
-                symbol=order.symbol,
-                side=order.side,
-                quantity=order.quantity,
-                price=order.price,
-                reason=reason,
-            )
+        entry = AuditEntry(
+            timestamp_ist=now_iso,
+            status="REJECTED",
+            symbol=order.symbol,
+            side=order.side,
+            quantity=order.quantity,
+            price=order.price,
+            reason=reason,
         )
+        self.audit_log.append(entry)
+        self._persist_audit(entry)
         raise BrokerSafetyError(reason)
 
     def place_order(
@@ -240,13 +390,20 @@ class PaperIndiaBroker:
         *,
         timestamp: Optional[datetime] = None,
     ) -> OrderFill:
-        """Validate safety rails, deduct statutory charges, and fill the order."""
+        """Validate safety rails, prevent duplicates, deduct charges, and fill."""
         now_dt = datetime.now(tz=IST) if timestamp is None else timestamp
         if now_dt.tzinfo is None:
             now_dt = now_dt.replace(tzinfo=IST)
         else:
             now_dt = now_dt.astimezone(IST)
         now_iso = now_dt.isoformat()
+
+        if order.client_order_id and order.client_order_id in self._seen_client_ids:
+            self._reject(
+                order,
+                now_iso,
+                f"Duplicate client_order_id rejected: {order.client_order_id!r}",
+            )
 
         if self.risk.kill_switch_engaged:
             self._reject(order, now_iso, "Kill switch is engaged; orders are halted.")
@@ -294,7 +451,7 @@ class PaperIndiaBroker:
             net_delta = round(gross - charges, 2)
 
         self.cash_inr = round(self.cash_inr + net_delta, 2)
-        self._update_position(order, charges)
+        pos = self._update_position(order, charges)
 
         order_id = f"TRI-{uuid.uuid4().hex[:10].upper()}"
         fill = OrderFill(
@@ -312,22 +469,24 @@ class PaperIndiaBroker:
             product=order.product,
             reasoning=order.reasoning,
         )
-        self.fills.append(fill)
-        self.audit_log.append(
-            AuditEntry(
-                timestamp_ist=now_iso,
-                status="FILLED",
-                symbol=fill.symbol,
-                side=fill.side,
-                quantity=fill.quantity,
-                price=fill.price,
-                reason=order.reasoning or "Paper fill",
-                order_id=order_id,
-            )
+        entry = AuditEntry(
+            timestamp_ist=now_iso,
+            status="FILLED",
+            symbol=fill.symbol,
+            side=fill.side,
+            quantity=fill.quantity,
+            price=fill.price,
+            reason=order.reasoning or "Paper fill",
+            order_id=order_id,
         )
+        if order.client_order_id:
+            self._seen_client_ids.add(order.client_order_id)
+        self.fills.append(fill)
+        self.audit_log.append(entry)
+        self._persist_fill(fill, pos, entry, order.client_order_id)
         return fill
 
-    def _update_position(self, order: OrderRequest, charges: float) -> None:
+    def _update_position(self, order: OrderRequest, charges: float) -> Position:
         sym = order.symbol.strip().upper()
         pos = self.positions.get(sym)
         if pos is None:
@@ -353,3 +512,4 @@ class PaperIndiaBroker:
                 pos.avg_price = 0.0
             elif (new_qty > 0) != (prev_qty > 0):
                 pos.avg_price = order.price
+        return pos

@@ -1,12 +1,23 @@
-"""FastAPI router exposing Triangle's India-only market utilities (NSE, BSE & NFO)."""
+"""FastAPI router exposing Triangle's India-only market utilities (NSE, BSE & NFO).
+
+Hardened with:
+  - ``require_auth`` dependency on all operational endpoints (matching ``market_routes.py``)
+  - Thread-safe per-client sliding-window rate limiter
+  - Strict Pydantic input bounds on financial & options-chain payloads
+  - Lightweight ``/api/triangle/healthz`` readiness check
+"""
 
 from __future__ import annotations
 
+import os
+import threading
+import time
+from collections import defaultdict, deque
 from dataclasses import asdict
 from datetime import date, datetime
 from typing import Literal, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from backtest.engines.india_fno import (
@@ -15,6 +26,7 @@ from backtest.engines.india_fno import (
     estimate_margin,
     monthly_expiry_date,
 )
+from src.api.security import require_auth
 from src.brokers.india_broker import list_supported_brokers
 from src.india_calendar import IST, is_market_open_ist, is_trading_day, next_trading_day
 from src.india_config import (
@@ -38,40 +50,97 @@ from src.india_config import (
 from src.india_options_analytics import OptionStrikeRow, analyze_options_chain
 from src.triangle_prompts import INDIAN_STARTER_PROMPTS
 
-router = APIRouter(prefix="/api/triangle", tags=["triangle-india"])
+# ---------------------------------------------------------------------------
+# Sliding-window per-client rate limiter
+# ---------------------------------------------------------------------------
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+_RATE_WINDOW_SEC = 60.0
+
+
+def _rate_limit_max() -> int:
+    try:
+        return max(1, int(os.environ.get("TRIANGLE_RATE_LIMIT_PER_MIN", "60")))
+    except ValueError:
+        return 60
+
+
+def enforce_rate_limit(request: Request) -> None:
+    """Reject bursts exceeding ``TRIANGLE_RATE_LIMIT_PER_MIN`` per client IP."""
+    client_ip = request.client.host if request.client else "unknown"
+    limit = _rate_limit_max()
+    now = time.monotonic()
+    with _RATE_LOCK:
+        bucket = _RATE_BUCKETS[client_ip]
+        while bucket and (now - bucket[0]) > _RATE_WINDOW_SEC:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Rate limit exceeded ({limit} requests/min). Retry shortly.",
+            )
+        bucket.append(now)
+
+
+def reset_rate_limiter() -> None:
+    """Clear in-memory rate-limit buckets (used by tests)."""
+    with _RATE_LOCK:
+        _RATE_BUCKETS.clear()
+
+
+# Main authenticated & rate-limited router
+router = APIRouter(
+    prefix="/api/triangle",
+    tags=["triangle-india"],
+    dependencies=[Depends(require_auth), Depends(enforce_rate_limit)],
+)
 
 
 class FNOChargeRequest(BaseModel):
     instrument: Literal["FUT", "OPT"]
     side: Literal["BUY", "SELL"]
-    price: float = Field(gt=0)
-    quantity: int = Field(gt=0)
-    orders: int = Field(default=1, ge=1)
+    price: float = Field(gt=0, le=1_000_000_000)
+    quantity: int = Field(gt=0, le=10_000_000)
+    orders: int = Field(default=1, ge=1, le=100)
 
 
 class MarginEstimateRequest(BaseModel):
     instrument: Literal["FUT", "OPT"]
     side: Literal["BUY", "SELL"]
-    spot_price: float = Field(gt=0)
-    quantity: int = Field(gt=0)
-    option_premium: float = Field(default=0.0, ge=0.0)
+    spot_price: float = Field(gt=0, le=1_000_000_000)
+    quantity: int = Field(gt=0, le=10_000_000)
+    option_premium: float = Field(default=0.0, ge=0.0, le=1_000_000_000)
 
 
 class OptionRowPayload(BaseModel):
-    strike: float
-    call_oi: int = 0
-    put_oi: int = 0
-    call_volume: int = 0
-    put_volume: int = 0
-    call_ltp: float = 0.0
-    put_ltp: float = 0.0
+    strike: float = Field(gt=0, le=1_000_000_000)
+    call_oi: int = Field(default=0, ge=0, le=1_000_000_000)
+    put_oi: int = Field(default=0, ge=0, le=1_000_000_000)
+    call_volume: int = Field(default=0, ge=0, le=1_000_000_000)
+    put_volume: int = Field(default=0, ge=0, le=1_000_000_000)
+    call_ltp: float = Field(default=0.0, ge=0.0, le=1_000_000_000)
+    put_ltp: float = Field(default=0.0, ge=0.0, le=1_000_000_000)
 
 
 class OptionsAnalyticsRequest(BaseModel):
-    underlying: str
-    spot_price: float = Field(gt=0)
-    rows: list[OptionRowPayload]
+    underlying: str = Field(min_length=1, max_length=32)
+    spot_price: float = Field(gt=0, le=1_000_000_000)
+    rows: list[OptionRowPayload] = Field(min_length=1, max_length=500)
     expiry: Optional[date] = None
+
+
+@router.get("/healthz")
+def get_healthz() -> dict[str, object]:
+    """Readiness probe reporting IST timestamp and core Triangle India status."""
+    now_ist = datetime.now(tz=IST)
+    return {
+        "status": "ok",
+        "service": "triangle-india-api",
+        "timezone": DEFAULT_TIMEZONE,
+        "timestamp_ist": now_ist.isoformat(),
+        "is_market_open": is_market_open_ist(now_ist),
+        "brokers_registered": len(list_supported_brokers()),
+    }
 
 
 @router.get("/defaults")
@@ -101,8 +170,8 @@ def get_triangle_defaults() -> dict[str, object]:
 
 @router.get("/symbol")
 def resolve_symbol(
-    symbol: str = Query(..., min_length=1),
-    exchange: str = Query(DEFAULT_EXCHANGE),
+    symbol: str = Query(..., min_length=1, max_length=32),
+    exchange: str = Query(DEFAULT_EXCHANGE, max_length=8),
 ) -> dict[str, str]:
     """Normalize a bare NSE/BSE ticker or index alias to Yahoo/Triangle format."""
     try:
@@ -169,8 +238,6 @@ def post_margin_estimate(payload: MarginEstimateRequest) -> dict[str, object]:
 @router.post("/options-analytics")
 def post_options_analytics(payload: OptionsAnalyticsRequest) -> dict[str, object]:
     """Analyze an NSE/NFO options chain snapshot (PCR, Max Pain, straddle, S/R)."""
-    if not payload.rows:
-        raise HTTPException(status_code=400, detail="rows cannot be empty")
     rows = [OptionStrikeRow(**row.model_dump()) for row in payload.rows]
     summary = analyze_options_chain(
         underlying=payload.underlying,
