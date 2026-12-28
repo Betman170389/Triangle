@@ -836,7 +836,8 @@
       "paperTrading": "Prueba operaciones diarias con fondos ficticios. No se envían órdenes al bróker.",
       "projects": "Reúne hipótesis, estrategias, factores y notas con las ejecuciones que las respaldan.",
       "news": "Consulta las noticias del mercado más recientes.",
-      "researchLab": "Compruebe costes, parámetros fijados fuera de muestra, fórmulas de factores y evidencias guardadas."
+      "researchLab": "Compruebe costes, parámetros fijados fuera de muestra, fórmulas de factores y evidencias guardadas.",
+      "indiaDesk": "NSE/BSE symbol resolver, IST session clock, NFO F&O charges & margin calculator, and Indian broker readiness."
     },
     "instructions": {
       "reports": "Primero pide al asistente un backtest de una estrategia y abre aquí sus resultados. Descarga los PDF y documentos generados en el chat desde la conversación original.",
@@ -850,7 +851,8 @@
       "paperTrading": "Si se activa, se liquida a diario unos 30 minutos después del cierre. Solo se usa IA ante incidencias.",
       "projects": "Crea un proyecto o deja que el asistente de investigación inicie uno al guardar una investigación. Abre un proyecto para añadir ideas y notas, comparar revisiones de notas y exportarlas. Vincula un proyecto a un chat desde la barra sobre la conversación.",
       "news": "Selecciona un titular para leer el resumen y abre el artículo original en el sitio del medio.",
-      "researchLab": "Compruebe costes, parámetros fijados fuera de muestra, fórmulas de factores y evidencias guardadas."
+      "researchLab": "Compruebe costes, parámetros fijados fuera de muestra, fórmulas de factores y evidencias guardadas.",
+      "indiaDesk": "Resolve NSE/BSE tickers, estimate F&O statutory charges and SPAN+Exposure margin in INR, or launch Indian AI trading workflows."
     }
   },
   "layout": {
@@ -884,7 +886,8 @@
     "paperTrading": "Trading simulado",
     "projects": "Proyectos de investigación",
     "news": "Noticias de mercado",
-    "researchLab": "Laboratorio de investigación"
+    "researchLab": "Laboratorio de investigación",
+    "indiaDesk": "India Desk"
   },
   "projects": {
     "researchDraft": "{{question}}\nRevisa las fuentes originales y responde brevemente. Guarda las conclusiones, fuentes y dudas en una nota del proyecto actual.",
@@ -5048,7 +5051,7 @@
     "paperPin": "Versión de cuenta simulada",
     "accountScope": "Tipo de reproducción",
     "volumeCap": "Límite de participación",
-    "oneTime": "Una operación",
+    "oneTime": "Análisis puntual",
     "inStages": "Por etapas",
     "payState": "Previsto",
     "tradeAction": "Tipo de operación",
@@ -5481,7 +5484,6 @@
     "fields": "Columnas",
     "researchQuestion": "Pregunta de investigación",
     "eitherWay": "Cambio absoluto mínimo",
-    "oneTime": "Análisis puntual",
     "localSource": "Análisis y cartera locales",
     "watchSetup": "Seguir la cartera con la regla confirmada",
     "auditResults": "Efecto del historial",
