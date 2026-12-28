@@ -14,15 +14,15 @@ This document tracks the transformation of the upstream MIT `HKUDS/Vibe-Trading`
 
 ## Phase 2: NSE / BSE Equities Excellence
 - [x] Add `normalize_indian_symbol()` helper (`.NS` / `.BO` & index aliases like `NIFTY 50`, `BANKNIFTY`, `SENSEX`)
-- [ ] NSE/BSE market calendar & holiday list (blocking orders/bars on exchange holidays)
+- [x] NSE/BSE market calendar & holiday list (`agent/src/india_calendar.py` with 2025–2026 holidays, IST session check, and holiday expiry shift)
 - [ ] Historical index membership snapshots for NIFTY 50, NIFTY Next 50, NIFTY Midcap 100, and Bank Nifty
 - [ ] Update & verify statutory cost table (STT, stamp duty, NSE/BSE txn charges, SEBI fee, GST, DP charge) for both **Delivery (CNC)** and **Intraday (MIS)**
 - [x] Rebrand web UI (`frontend/`) title, Triangle SVG logo/favicon, `BrandMark`, sidebar, and document title to **Triangle**
 
 ## Phase 3: NFO Derivatives (NIFTY / BANKNIFTY / FINNIFTY / Stock F&O)
-- [ ] Add `agent/backtest/engines/india_fno.py` supporting:
-  - Contract lot sizes & expiry calendar (weekly/monthly expiries, holiday shift rules)
-  - Separate F&O statutory cost stack (options vs futures STT, exchange txn charges, stamp duty)
+- [x] Add `agent/backtest/engines/india_fno.py` supporting:
+  - Contract lot sizes & expiry calendar (monthly expiry + holiday shift rules)
+  - Separate F&O statutory cost stack (options vs futures STT, exchange txn charges, stamp duty, GST)
   - SPAN + Exposure margin approximation
 - [ ] Connect `agent/src/quantlib/options.py` and Options Lab UI to Indian indices (NIFTY / BANKNIFTY)
 - [ ] Options chain analyzer & payoff builder with IST expiry countdown, PCR, max pain, and IV skew
