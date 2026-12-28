@@ -844,7 +844,8 @@
     "paperTrading": "Sanal işlem",
     "projects": "Araştırma projeleri",
     "news": "Piyasa haberleri",
-    "researchLab": "Araştırma laboratuvarı"
+    "researchLab": "Araştırma laboratuvarı",
+    "indiaDesk": "India Desk"
   },
   "projects": {
     "researchDraft": "{{question}}\nÖzgün kaynakları kontrol edip kısa yanıt ver. Bulguları, kaynakları ve belirsizlikleri mevcut projeye not olarak kaydet.",
@@ -4069,7 +4070,8 @@
       "paperTrading": "Günlük işlemleri sanal fonlarla deneyin. Aracı kuruma emir gönderilmez.",
       "projects": "Hipotezleri, stratejileri, faktörleri ve notları arkalarındaki çalıştırmalarla birlikte tutun.",
       "news": "Piyasa haberlerini en yeniden en eskiye gözden geçirin.",
-      "researchLab": "Maliyetleri, sabitlenmiş örneklem dışı parametreleri, faktör tanımlarını ve kaydedilmiş kanıtları sınayın."
+      "researchLab": "Maliyetleri, sabitlenmiş örneklem dışı parametreleri, faktör tanımlarını ve kaydedilmiş kanıtları sınayın.",
+      "indiaDesk": "NSE/BSE symbol resolver, IST session clock, NFO F&O charges & margin calculator, and Indian broker readiness."
     },
     "instructions": {
       "reports": "Önce araştırma asistanından bir stratejiyi geriye dönük test etmesini isteyin, ardından sonuçları burada açın. PDF ve diğer sohbet belgelerini özgün konuşmadan indirin.",
@@ -4083,7 +4085,8 @@
       "paperTrading": "Etkinse günlük mutabakat kapanıştan yaklaşık 30 dakika sonra yapılır. Yapay zekâ yalnızca sorunları inceler.",
       "projects": "Bir proje oluşturun ya da araştırma asistanının araştırmayı kaydederken başlatmasına izin verin. Fikir ve not eklemek, not revizyonlarını karşılaştırıp dışa aktarmak için bir projeyi açın. Sohbetin üstündeki çubuktan bir sohbete proje bağlayın.",
       "news": "Özeti okumak için bir başlık seçin, ardından yazının tamamını yayıncının sitesinde açın.",
-      "researchLab": "Maliyetleri, sabitlenmiş örneklem dışı parametreleri, faktör tanımlarını ve kaydedilmiş kanıtları sınayın."
+      "researchLab": "Maliyetleri, sabitlenmiş örneklem dışı parametreleri, faktör tanımlarını ve kaydedilmiş kanıtları sınayın.",
+      "indiaDesk": "Resolve NSE/BSE tickers, estimate F&O statutory charges and SPAN+Exposure margin in INR, or launch Indian AI trading workflows."
     }
   },
   "analysis": {
@@ -5048,7 +5051,7 @@
     "paperPin": "Simülasyon hesabı sürümü",
     "accountScope": "Oynatma türü",
     "volumeCap": "Hacim katılım sınırı",
-    "oneTime": "Tek işlem",
+    "oneTime": "Tek seferlik analiz",
     "inStages": "Aşamalı",
     "payState": "Planlandı",
     "tradeAction": "İşlem türü",
@@ -5481,7 +5484,6 @@
     "fields": "Sütunlar",
     "researchQuestion": "Araştırma sorusu",
     "eitherWay": "Mutlak değişim en az",
-    "oneTime": "Tek seferlik analiz",
     "localSource": "Yerel araştırma ve pozisyonlar",
     "watchSetup": "Onaylı kuralla pozisyonları izle",
     "auditResults": "Geçmişin etkisi",
