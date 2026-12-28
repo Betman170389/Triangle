@@ -1,14 +1,15 @@
 [project]
-name = "vibe-trading-ai"
-version = "0.1.21"
-description = "Natural-language finance research AI agent with backtesting"
+name = "triangle-india-trading"
+version = "1.0.0"
+description = "Triangle — AI-native trading and quantitative research platform for Indian markets (NSE, BSE & NFO), based on HKUDS/Vibe-Trading (MIT)"
 requires-python = ">=3.11,<3.15"
 license = "MIT"
 readme = "README.md"
 authors = [
-    {name = "HKUDS", email = "hkuds@connect.hku.hk"},
+    {name = "Triangle (Betman170389)"},
+    {name = "HKUDS (upstream base)", email = "hkuds@connect.hku.hk"},
 ]
-keywords = ["finance", "trading", "backtesting", "agent", "swarm", "quantitative"]
+keywords = ["india", "nse", "bse", "nfo", "nifty", "banknifty", "trading", "backtesting", "agent", "quantitative", "triangle"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Financial and Insurance Industry",
