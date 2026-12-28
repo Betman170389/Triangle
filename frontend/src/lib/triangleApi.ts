@@ -2,6 +2,8 @@
  * Typed client for Triangle's FastAPI endpoints (/api/triangle/*).
  */
 
+import { authHeaders } from "@/lib/apiAuth";
+
 export interface TriangleMarketStatus {
   timestamp_ist: string;
   is_trading_day: boolean;
@@ -47,6 +49,7 @@ async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...authHeaders(),
       ...(init?.headers ?? {}),
     },
   });
