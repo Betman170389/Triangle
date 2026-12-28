@@ -184,7 +184,10 @@ def market_news(symbol: str = Query("", max_length=40)):
         HTTPException: Unsupported symbol or unavailable upstream feed.
     """
     code = _loader_symbol(symbol.strip().upper()) if symbol.strip() else ""
-    if code and not re.fullmatch(r"[A-Z0-9][A-Z0-9.-]*\.(US|HK|SA|SH|SZ|BJ)", code):
+    if code and not re.fullmatch(
+        r"(\^(NSEI|NSEBANK|BSESN|INDIAVIX)|[A-Z0-9][A-Z0-9&._-]*\.(US|HK|SA|SH|SZ|BJ|NS|BO))",
+        code,
+    ):
         raise HTTPException(422, "unsupported_news_symbol")
     return _news(code, int(monotonic() // 20))
 
