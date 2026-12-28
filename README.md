@@ -25,7 +25,7 @@
   <a href="#-quickstart">Quickstart</a>
 </p>
 
-> **Product Website & Launch Film:** Watch the **1:54 Triangle Launch Film (Hinglish Voiceover · AI Keynote Visuals · 124 BPM BGM)** and explore interactive features, use cases, and the F&amp;O charges calculator at **https://betman170389.github.io/triangle-website/** (or open [`assets/triangle/triangle-launch-video.mp4`](assets/triangle/triangle-launch-video.mp4) directly).
+> **Product Website & Interactive Overview:** Explore Triangle's features, filterable use cases, live F&amp;O charges calculator, and safety architecture at **https://betman170389.github.io/triangle-website/**.
 
 ---
 
