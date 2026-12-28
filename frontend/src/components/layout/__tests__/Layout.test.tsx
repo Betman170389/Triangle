@@ -39,7 +39,7 @@ vi.mock("react-i18next", () => ({
       "layout.runtime": "Runtime",
       "layout.sessions": "Sessions",
       "layout.settings": "Settings",
-      "layout.sidebar": "Vibe-Trading sidebar",
+      "layout.sidebar": "Triangle sidebar",
       "layout.skipToMain": "Skip to main content",
     })[key] ?? key,
     i18n: {
@@ -142,17 +142,17 @@ describe("Layout accessibility", () => {
   it("uses the current page and selected session for the browser title", async () => {
     render(<MemoryRouter initialEntries={["/agent?session=session-1"]}><Routes><Route element={<Layout />}><Route path="*" element={<div />} /></Route></Routes></MemoryRouter>);
     await screen.findByText(sessions[0].title);
-    expect(document.title).toBe(`${sessions[0].title} · Vibe-Trading`);
+    expect(document.title).toBe(`${sessions[0].title} · Triangle`);
     fireEvent.click(screen.getByRole("button", { name: "navigation.menu" }));
     fireEvent.click(screen.getByRole("link", { name: "Reports" }));
-    await waitFor(() => expect(document.title).toBe("Reports · Vibe-Trading"));
+    await waitFor(() => expect(document.title).toBe("Reports · Triangle"));
   });
   it("labels landmarks, brand, main content, and the new-chat affordance", () => {
     renderLayout();
 
-    expect(screen.getByRole("complementary", { name: "Vibe-Trading sidebar" })).toHaveClass("max-md:hidden");
+    expect(screen.getByRole("complementary", { name: "Triangle sidebar" })).toHaveClass("max-md:hidden");
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Vibe-Trading" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Triangle" })).toBeInTheDocument();
     // One new-chat link while the conversation column is open; the rail adds its own only when collapsed.
     expect(screen.getAllByRole("link", { name: "New Chat" })).toHaveLength(1);
     expect(screen.getByText("Skip to main content")).toHaveAttribute("href", "#main");
@@ -204,7 +204,7 @@ describe("Layout accessibility", () => {
   it("synchronizes the sidebar preference from another tab", () => {
     window.localStorage.setItem("qa-sidebar", "expanded");
     renderLayout();
-    const sidebar = screen.getByRole("complementary", { name: "Vibe-Trading sidebar" });
+    const sidebar = screen.getByRole("complementary", { name: "Triangle sidebar" });
     expect(within(sidebar).getByRole("searchbox")).toBeInTheDocument();
 
     window.localStorage.setItem("qa-sidebar", "collapsed");

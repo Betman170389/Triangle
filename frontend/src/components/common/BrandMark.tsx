@@ -12,19 +12,29 @@ export function BrandMark({
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="vt-mark-grad" x1="0" y1="32" x2="32" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#EA580C" />
-          <stop offset="1" stopColor="#F7A316" />
+        <linearGradient id="tri-mark-grad" x1="0" y1="32" x2="32" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#0F172A" />
+          <stop offset="1" stopColor="#1E3A8A" />
+        </linearGradient>
+        <linearGradient id="tri-mark-accent" x1="16" y1="6" x2="16" y2="25" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#F97316" />
+          <stop offset="1" stopColor="#FBBF24" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="7.5" fill="url(#vt-mark-grad)" />
-      {/* Three ascending candlesticks. */}
-      <line x1="9.5" y1="14" x2="9.5" y2="24.5" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="1.8" strokeLinecap="round" />
-      <rect x="7.5" y="16" width="4" height="6" rx="1" fill="#ffffff" />
-      <line x1="16" y1="9.5" x2="16" y2="21.5" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="1.8" strokeLinecap="round" />
-      <rect x="14" y="11.5" width="4" height="7" rx="1" fill="#ffffff" />
-      <line x1="22.5" y1="5.5" x2="22.5" y2="18" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="1.8" strokeLinecap="round" />
-      <rect x="20.5" y="7.5" width="4" height="7.5" rx="1" fill="#ffffff" />
+      <rect width="32" height="32" rx="7.5" fill="url(#tri-mark-grad)" />
+      {/* Triangle geometric mark */}
+      <path
+        d="M16 6.5L25.5 24H6.5L16 6.5Z"
+        stroke="url(#tri-mark-accent)"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <path
+        d="M16 12.5L20.5 21H11.5L16 12.5Z"
+        fill="#ffffff"
+        fillOpacity="0.92"
+      />
     </svg>
   );
 }

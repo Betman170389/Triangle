@@ -57,8 +57,8 @@ export function SidebarNavigation({ expanded, drawerOpen, onToggleColumn, onSear
     data-expanded={expanded} data-drawer={drawerOpen} onScrollCapture={()=>setHint(undefined)}>
     {hint && createPortal(<div aria-hidden className="rail-hint" style={{top:hint.y, [hint.rtl?"right":"left"]:hint.x}}>{hint.text}</div>,document.body)}
     <header>
-      {expanded && <Link to="/" aria-label="Vibe-Trading" className="sidebar-brand flex items-center gap-2 text-sm font-semibold">
-        <BrandMark className="size-5" />Vibe-Trading
+      {expanded && <Link to="/" aria-label="Triangle" className="sidebar-brand flex items-center gap-2 text-sm font-semibold">
+        <BrandMark className="size-5" />Triangle
       </Link>}
       {drawerOpen ? <button type="button" aria-label={t("shell.close")} onClick={onClose} className="rail-control"><X /></button>
         : <button type="button" onClick={onToggleColumn} className="rail-control"
