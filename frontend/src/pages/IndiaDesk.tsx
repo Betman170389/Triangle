@@ -262,28 +262,28 @@ export function IndiaDesk() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6">
-      {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-amber-400">
-            <Triangle className="h-5 w-5" />
+    <div className="mx-auto max-w-7xl space-y-4 p-4 sm:p-5">
+      {/* Compact Terminal Header */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FF5A1F]/15 text-[#FF5A1F] ring-1 ring-[#FF5A1F]/35">
+            <Triangle className="h-4 w-4" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-lg font-semibold leading-tight tracking-tight text-foreground">
               Triangle India Desk
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Exclusively for Indian markets · NSE, BSE &amp; NFO · Benchmark {INDIA_DEFAULTS.benchmark}
+            <p className="text-xs text-muted-foreground">
+              NSE, BSE &amp; NFO · Benchmark <span className="tri-num text-foreground/90">{INDIA_DEFAULTS.benchmark}</span> · Research &amp; Paper Terminal
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-lg border border-border/60 bg-card px-2.5 py-2 text-xs">
+          <div className="flex items-center gap-1.5 rounded-md border border-border/80 bg-card px-2.5 py-1.5 text-xs">
             {apiConnected ? (
               <>
                 <Wifi className="h-3.5 w-3.5 text-emerald-500" />
-                <span className="font-medium text-emerald-600 dark:text-emerald-400">Live API</span>
+                <span className="font-medium text-emerald-500">Live API</span>
               </>
             ) : (
               <>
@@ -292,9 +292,9 @@ export function IndiaDesk() {
               </>
             )}
           </div>
-          <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-card px-3 py-2 text-sm">
-            <Clock className="h-4 w-4 text-amber-500" />
-            <span className="font-mono font-medium">{istClock} IST</span>
+          <div className="flex items-center gap-1.5 rounded-md border border-border/80 bg-card px-2.5 py-1.5 text-xs">
+            <Clock className="h-3.5 w-3.5 text-[#FF5A1F]" />
+            <span className="tri-num font-medium text-foreground">{istClock} IST</span>
             <span className="text-muted-foreground">
               · {marketStatus
                 ? marketStatus.is_market_open
@@ -305,46 +305,86 @@ export function IndiaDesk() {
                 : `${INDIA_DEFAULTS.marketOpenIST}–${INDIA_DEFAULTS.marketCloseIST}`}
             </span>
           </div>
-          {monthlyExpiry && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-border/60 bg-card px-3 py-2 text-xs">
-              <Calendar className="h-3.5 w-3.5 text-primary" />
-              <span className="text-muted-foreground">Monthly Expiry:</span>
-              <span className="font-mono font-medium">{monthlyExpiry}</span>
-            </div>
-          )}
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* High-Density KPI Ribbon (1 Featured Electric Orange Tile) */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="tri-hero-tile rounded-xl p-3.5">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-white/80">Execution Mode</div>
+          <div className="mt-1 flex items-baseline justify-between gap-2">
+            <span className="text-base font-semibold tracking-tight">PAPER MODE</span>
+            <span className="tri-num rounded bg-black/25 px-1.5 py-0.5 text-[10px] font-medium">Simulated</span>
+          </div>
+          <div className="mt-1 text-[11px] text-white/80">Safety cap enforced: ₹5,00,000</div>
+        </div>
+        <div className="tri-panel p-3.5">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Exchange Session</div>
+          <div className="mt-1 text-base font-semibold text-foreground">
+            {marketStatus
+              ? marketStatus.is_market_open
+                ? "Market Open"
+                : marketStatus.is_pre_open
+                  ? "Pre-Open"
+                  : "Market Closed"
+              : `${INDIA_DEFAULTS.marketOpenIST}–${INDIA_DEFAULTS.marketCloseIST}`}
+          </div>
+          <div className="tri-num mt-1 text-[11px] text-muted-foreground">
+            {marketStatus ? `Next: ${marketStatus.next_trading_day}` : "IST · Mon–Fri"}
+          </div>
+        </div>
+        <div className="tri-panel p-3.5">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            <span>Monthly Expiry</span>
+            <Calendar className="h-3.5 w-3.5 text-[#FF5A1F]" />
+          </div>
+          <div className="tri-num mt-1 text-base font-semibold text-foreground">
+            {monthlyExpiry ?? "—"}
+          </div>
+          <div className="mt-1 text-[11px] text-muted-foreground">NFO Index &amp; Stock F&amp;O</div>
+        </div>
+        <div className="tri-panel p-3.5">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Broker Adapters</div>
+          <div className="tri-num mt-1 text-base font-semibold text-foreground">
+            {brokers.length} Configured
+          </div>
+          <div className="mt-1 text-[11px] text-muted-foreground">Paper default · Zero live orders</div>
+        </div>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
         {/* Symbol Normalizer */}
-        <section className="space-y-4 rounded-xl border border-border/60 bg-card p-5">
-          <h2 className="text-base font-semibold text-foreground">NSE / BSE Symbol Resolver</h2>
+        <section className="tri-panel space-y-3 p-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold tracking-tight text-foreground">NSE / BSE Symbol Resolver</h2>
+            <span className="rounded bg-[#FF5A1F]/12 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#FF5A1F]">Canonical</span>
+          </div>
           <div className="flex flex-wrap gap-2">
             <input
               type="text"
               value={symbolInput}
               onChange={(e) => setSymbolInput(e.target.value)}
               placeholder="RELIANCE, TCS, BANKNIFTY..."
-              className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+              className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#FF5A1F]/50"
             />
             <select
               value={exchange}
               onChange={(e) => setExchange(e.target.value as "NSE" | "BSE")}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium"
             >
               <option value="NSE">NSE (.NS)</option>
               <option value="BSE">BSE (.BO)</option>
             </select>
           </div>
-          <div className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm">
+          <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-background/70 px-3 py-2 text-xs">
             <span className="text-muted-foreground">Resolved:</span>
-            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
-            <code className="font-mono font-semibold text-foreground">
+            <ArrowRight className="h-3.5 w-3.5 text-[#FF5A1F]" />
+            <code className="tri-num text-sm font-semibold text-foreground">
               {symbolCheck.valid ? symbolCheck.normalized : "—"}
             </code>
           </div>
           {!symbolCheck.valid && symbolCheck.error && (
-            <p role="alert" className="text-xs font-medium text-amber-600 dark:text-amber-400">
+            <p role="alert" className="text-xs font-medium text-amber-500">
               {symbolCheck.error}
             </p>
           )}
@@ -354,7 +394,7 @@ export function IndiaDesk() {
                 key={sym}
                 type="button"
                 onClick={() => setSymbolInput(sym.replace(".NS", ""))}
-                className="rounded-md border border-border/60 bg-background px-2.5 py-1 text-xs font-mono hover:bg-muted"
+                className="tri-num rounded border border-border/70 bg-background px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-[#FF5A1F]/50 hover:text-foreground"
               >
                 {sym.replace(".NS", "")}
               </button>
@@ -363,24 +403,24 @@ export function IndiaDesk() {
         </section>
 
         {/* F&O Charges & Margin Calculator */}
-        <section className="space-y-4 rounded-xl border border-border/60 bg-card p-5">
+        <section className="tri-panel space-y-3 p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Calculator className="h-4 w-4 text-primary" />
-              <h2 className="text-base font-semibold text-foreground">NFO F&amp;O Charges &amp; Margin</h2>
+              <Calculator className="h-4 w-4 text-[#FF5A1F]" />
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">NFO F&amp;O Charges &amp; Margin</h2>
             </div>
-            <span className="text-xs text-muted-foreground">
+            <span className="tri-num rounded border border-border/70 bg-background px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
               {calcError ? "invalid input" : liveEstimate ? "via FastAPI" : "local estimate"}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <label className="space-y-1 text-xs text-muted-foreground">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            <label className="space-y-1 text-[11px] text-muted-foreground">
               <span>Underlying</span>
               <select
                 value={underlying}
                 onChange={(e) => setUnderlying(e.target.value)}
-                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+                className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground"
               >
                 {Object.keys(LOT_SIZES).map((k) => (
                   <option key={k} value={k}>
@@ -389,29 +429,29 @@ export function IndiaDesk() {
                 ))}
               </select>
             </label>
-            <label className="space-y-1 text-xs text-muted-foreground">
+            <label className="space-y-1 text-[11px] text-muted-foreground">
               <span>Segment</span>
               <select
                 value={instrument}
                 onChange={(e) => setInstrument(e.target.value as "FUT" | "OPT")}
-                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+                className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground"
               >
                 <option value="OPT">Options (OPT)</option>
                 <option value="FUT">Futures (FUT)</option>
               </select>
             </label>
-            <label className="space-y-1 text-xs text-muted-foreground">
+            <label className="space-y-1 text-[11px] text-muted-foreground">
               <span>Side</span>
               <select
                 value={side}
                 onChange={(e) => setSide(e.target.value as "BUY" | "SELL")}
-                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+                className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground"
               >
                 <option value="SELL">SELL</option>
                 <option value="BUY">BUY</option>
               </select>
             </label>
-            <label className="space-y-1 text-xs text-muted-foreground">
+            <label className="space-y-1 text-[11px] text-muted-foreground">
               <span>Lots ({quantity} qty)</span>
               <input
                 type="number"
@@ -419,10 +459,10 @@ export function IndiaDesk() {
                 step={1}
                 value={lots}
                 onChange={(e) => setLots(e.target.value === "" ? 0 : Number(e.target.value))}
-                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+                className="tri-num w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground"
               />
             </label>
-            <label className="space-y-1 text-xs text-muted-foreground">
+            <label className="space-y-1 text-[11px] text-muted-foreground">
               <span>Order Price (₹)</span>
               <input
                 type="number"
@@ -430,10 +470,10 @@ export function IndiaDesk() {
                 step={0.5}
                 value={price}
                 onChange={(e) => setPrice(e.target.value === "" ? 0 : Number(e.target.value))}
-                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+                className="tri-num w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground"
               />
             </label>
-            <label className="space-y-1 text-xs text-muted-foreground">
+            <label className="space-y-1 text-[11px] text-muted-foreground">
               <span>Spot Price (₹)</span>
               <input
                 type="number"
@@ -441,7 +481,7 @@ export function IndiaDesk() {
                 step={50}
                 value={spotPrice}
                 onChange={(e) => setSpotPrice(e.target.value === "" ? 0 : Number(e.target.value))}
-                className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground"
+                className="tri-num w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground"
               />
             </label>
           </div>
@@ -449,45 +489,51 @@ export function IndiaDesk() {
           {calcError && (
             <p
               role="alert"
-              className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-300"
+              className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-500"
             >
               {calcError}
             </p>
           )}
 
-          <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted/50 p-3 text-xs sm:grid-cols-4">
-            <div><span className="text-muted-foreground">Brokerage</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.brokerage) : "—"}</div></div>
-            <div><span className="text-muted-foreground">STT</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.stt) : "—"}</div></div>
-            <div><span className="text-muted-foreground">NSE Txn</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.exchange_txn) : "—"}</div></div>
-            <div><span className="text-muted-foreground">Stamp Duty</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.stamp_duty) : "—"}</div></div>
-            <div><span className="text-muted-foreground">SEBI Fee</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.sebi_fee, 4) : "—"}</div></div>
-            <div><span className="text-muted-foreground">GST (18%)</span><div className="font-mono font-medium">{estimate ? formatINR(estimate.gst) : "—"}</div></div>
-            <div><span className="text-muted-foreground">Total Charges</span><div className="font-mono font-semibold text-foreground">{estimate ? formatINR(estimate.total) : "—"}</div></div>
-            <div><span className="text-muted-foreground">Est. Margin</span><div className="font-mono font-semibold text-foreground">{estimate ? formatINR(estimate.margin, 0) : "—"}</div></div>
+          <div className="grid grid-cols-2 gap-2 rounded-lg border border-border/60 bg-background/70 p-2.5 text-xs sm:grid-cols-4">
+            <div><span className="text-[11px] text-muted-foreground">Brokerage</span><div className="tri-num font-medium">{estimate ? formatINR(estimate.brokerage) : "—"}</div></div>
+            <div><span className="text-[11px] text-muted-foreground">STT</span><div className="tri-num font-medium">{estimate ? formatINR(estimate.stt) : "—"}</div></div>
+            <div><span className="text-[11px] text-muted-foreground">NSE Txn</span><div className="tri-num font-medium">{estimate ? formatINR(estimate.exchange_txn) : "—"}</div></div>
+            <div><span className="text-[11px] text-muted-foreground">Stamp Duty</span><div className="tri-num font-medium">{estimate ? formatINR(estimate.stamp_duty) : "—"}</div></div>
+            <div><span className="text-[11px] text-muted-foreground">SEBI Fee</span><div className="tri-num font-medium">{estimate ? formatINR(estimate.sebi_fee, 4) : "—"}</div></div>
+            <div><span className="text-[11px] text-muted-foreground">GST (18%)</span><div className="tri-num font-medium">{estimate ? formatINR(estimate.gst) : "—"}</div></div>
+            <div><span className="text-[11px] text-[#FF5A1F]">Total Charges</span><div className="tri-num font-semibold text-foreground">{estimate ? formatINR(estimate.total) : "—"}</div></div>
+            <div><span className="text-[11px] text-[#FF5A1F]">Est. Margin</span><div className="tri-num font-semibold text-foreground">{estimate ? formatINR(estimate.margin, 0) : "—"}</div></div>
           </div>
         </section>
       </div>
 
       {/* Brokers & Starter Prompts */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="min-w-0 space-y-3 rounded-xl border border-border/60 bg-card p-5">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="tri-panel min-w-0 space-y-2.5 p-4">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
-            <h2 className="text-base font-semibold text-foreground">Indian Broker Readiness</h2>
+            <h2 className="text-sm font-semibold tracking-tight text-foreground">Indian Broker Readiness</h2>
           </div>
-          <div className="divide-y divide-border/50 text-sm">
+          <div className="divide-y divide-border/50 text-xs">
             {brokers.map((b) => (
               <div
                 key={b.id}
-                className="flex flex-col items-start gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                className="flex flex-col items-start gap-1.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="font-medium text-foreground">{b.name}</div>
-                  <div className="break-all font-mono text-xs text-muted-foreground">
-                    {b.env_vars.length > 0 ? b.env_vars.join(", ") : "Built-in (Simulated)"}
+                  <div className="text-sm font-medium text-foreground">{b.name}</div>
+                  <div className="tri-num break-all text-[11px] text-muted-foreground">
+                    {b.env_vars.length > 0 ? b.env_vars.join(", ") : "Built-in (Simulated · Paper Mode)"}
                   </div>
                 </div>
-                <span className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background px-2.5 py-0.5 text-xs">
+                <span
+                  className={
+                    b.id === "paper"
+                      ? "shrink-0 whitespace-nowrap rounded-full border border-[#FF5A1F]/40 bg-[#FF5A1F]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#FF5A1F]"
+                      : "shrink-0 whitespace-nowrap rounded-full border border-border/70 bg-background px-2.5 py-0.5 text-[11px] text-muted-foreground"
+                  }
+                >
                   {b.id === "paper" ? "Default Active" : b.live_supported ? "Adapter Ready" : "Config Ready"}
                 </span>
               </div>
@@ -495,10 +541,10 @@ export function IndiaDesk() {
           </div>
         </section>
 
-        <section className="min-w-0 space-y-3 rounded-xl border border-border/60 bg-card p-5">
+        <section className="tri-panel min-w-0 space-y-2.5 p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-foreground">Starter AI Workflows (India)</h2>
-            <span className="text-xs text-muted-foreground">Click to copy prompt</span>
+            <h2 className="text-sm font-semibold tracking-tight text-foreground">Starter AI Workflows (India)</h2>
+            <span className="text-[11px] text-muted-foreground">Click to copy prompt</span>
           </div>
           <div className="space-y-2">
             {STARTER_PROMPTS.map((item) => {
@@ -508,13 +554,13 @@ export function IndiaDesk() {
                   key={item.title}
                   type="button"
                   onClick={() => handleCopyPrompt(item.title, item.prompt)}
-                  className="group flex w-full items-start justify-between gap-3 rounded-lg border border-border/50 bg-background p-3 text-left transition-colors hover:border-primary/50 hover:bg-muted/40 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="group flex w-full items-start justify-between gap-3 rounded-lg border border-border/60 bg-background/70 p-2.5 text-left transition-colors hover:border-[#FF5A1F]/50 hover:bg-muted/40 focus:outline-none focus:ring-2 focus:ring-[#FF5A1F]/40"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-medium text-foreground">{item.title}</div>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{item.prompt}</p>
+                    <div className="text-xs font-semibold text-foreground">{item.title}</div>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{item.prompt}</p>
                   </div>
-                  <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md border border-border/60 bg-card px-2 py-1 text-[11px] font-medium text-muted-foreground group-hover:text-foreground">
+                  <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded border border-border/70 bg-card px-2 py-0.5 text-[10px] font-medium text-muted-foreground group-hover:border-[#FF5A1F]/40 group-hover:text-foreground">
                     {isCopied ? (
                       <>
                         <Check className="h-3 w-3 text-emerald-500" />

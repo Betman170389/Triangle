@@ -43,40 +43,36 @@
   }
 
   .dark {
-    /* Dark mode: 4-level surface system. Keep >=5 lightness points between
-       adjacent surfaces — smaller deltas are indistinguishable on most
-       panels (sidebar vs main blended at 5%/8%). */
-    --background: 28 16% 6%;       /* bg-base */
-    --foreground: 32 20% 93%;
-    --card: 28 15% 11%;            /* surface-1 */
-    --card-foreground: 32 20% 93%;
+    /* Triangle Obsidian + Electric Orange terminal surface system */
+    --background: 240 14% 2.7%;       /* #060608 deep obsidian canvas */
+    --foreground: 0 0% 98%;           /* #FAFAFA crisp white */
+    --card: 240 11% 7%;               /* #101014 charcoal card */
+    --card-foreground: 0 0% 98%;
 
-    --popover: 28 15% 13%;         /* surface-1.5 (slightly lighter than card) */
-    --popover-foreground: 32 20% 93%;
+    --popover: 240 10% 10%;           /* #16161B elevated graphite */
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 28 52% 65%;
-    /* Dark ink, not white: white on this light umber measures 2.3:1, below
-       the 3:1 floor for a control; this ink measures 7.7:1. */
-    --primary-foreground: 28 30% 10%;
+    --primary: 16 100% 56%;           /* #FF5A1F vibrant electric orange */
+    --primary-foreground: 0 0% 100%;  /* crisp white on #FF5A1F */
 
-    --muted: 28 14% 17%;           /* surface-2 */
-    --muted-foreground: 32 12% 68%;
-    --destructive: 10 66% 69%;
-    --destructive-foreground: 16 30% 12%;
-    --border: 28 12% 25%;          /* surface-3 */
+    --muted: 240 9% 12%;              /* #1B1B21 subtle graphite fill */
+    --muted-foreground: 240 5% 65%;   /* #A1A1AA balanced grey */
+    --destructive: 0 84% 60%;         /* #EF4444 semantic loss */
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 16%;             /* hairline graphite border */
 
     /* Semantic colors */
-    --success: 142 71% 45%;
-    --danger: 0 62% 50%;
-    --warning: 38 92% 50%;
-    --info: 217 91% 60%;
+    --success: 160 84% 39%;           /* #10B981 */
+    --danger: 0 84% 60%;              /* #EF4444 */
+    --warning: 38 92% 50%;            /* #F59E0B */
+    --info: 217 91% 60%;              /* #3B82F6 */
 
     /* Chart tokens */
-    --chart-grid: 28 16% 15%;
-    --chart-text: 32 12% 55%;
-    --chart-axis: 28 16% 27%;
-    --chart-compare-a: #60a5fa;
-    --chart-compare-b: #fbbf24;
+    --chart-grid: 240 6% 14%;
+    --chart-text: 240 5% 58%;
+    --chart-axis: 240 6% 22%;
+    --chart-compare-a: #ff5a1f;
+    --chart-compare-b: #a1a1aa;
   }
 
   * { @apply border-border; }
@@ -150,34 +146,52 @@
 }
 /* adapted from HKUDS/nanobot webui/src/styles/liquid-glass.css, MIT, after 0kzh/glisse */
 @layer base {
-  /* Brand palette — swap these two rules together. */
+  /* Triangle brand palette — Obsidian & Electric Orange (#FF5A1F). */
   :root {
-    --primary: 0 0% 13%;
+    --primary: 16 100% 50%;
     --primary-foreground: 0 0% 100%;
-    --accent: 0 0% 94%;
-    --ring: 0 0% 40%;
-    --selection: 0 0% 85%;
+    --accent: 16 100% 95%;
+    --ring: 16 100% 56%;
+    --selection: 16 90% 86%;
     --focus: var(--ring);
   }
   .dark {
-    --primary: 0 0% 94%;
-    --primary-foreground: 0 0% 11%;
-    --accent: 0 0% 20%;
-    --ring: 0 0% 71%;
-    --selection: 0 0% 33%;
+    --primary: 16 100% 56%;
+    --primary-foreground: 0 0% 100%;
+    --accent: 16 100% 56%;
+    --ring: 16 100% 56%;
+    --selection: 16 70% 24%;
     --focus: var(--ring);
   }
-
 }
-:root {--sidebar:45 18% 94%;--content-column-width:49.5rem;--glass-glint:#ffffffed;--glass-edge:#2222;--glass-shadow:#1112} .dark {--sidebar:0 0% 9%;--glass-glint:#ffffff24;--glass-edge:#ffffff1a;--glass-shadow:#0005}
+:root {--sidebar:45 18% 94%;--content-column-width:49.5rem;--glass-glint:#ffffffed;--glass-edge:#2222;--glass-shadow:#1112}
+.dark {--sidebar:240 14% 4.2%;--glass-glint:#ffffff14;--glass-edge:#ffffff14;--glass-shadow:#0009}
 @layer components {
+  .tri-panel {
+    background: hsl(var(--card));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+  }
+  :root:not(.dark) .tri-panel {
+    border-color: hsl(var(--border));
+  }
+  .tri-hero-tile {
+    background: linear-gradient(135deg, #ff6b2c 0%, #ff5a1f 55%, #b8320b 100%);
+    border: 1px solid rgba(255, 140, 82, 0.45);
+    box-shadow: 0 0 36px rgba(255, 90, 31, 0.22);
+    color: #ffffff;
+  }
+  .tri-num {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
   .chat-column { width: 100%; max-width: var(--content-column-width); margin-inline: auto; }
   .rail-control {
     @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground
       hover:bg-foreground/[0.055] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary;
   }
   .rail-control svg { @apply h-[18px] w-[18px]; }
-  .rail-control[aria-current="page"] { background: hsl(var(--accent)); color: hsl(var(--primary)); }
+  .rail-control[aria-current="page"] { background: rgba(255, 90, 31, 0.14); color: #ff5a1f; }
   @media (max-width: 767px) {
     .rail-control { @apply h-11 w-11; }
   }

@@ -19,6 +19,14 @@ export default {
         danger: "hsl(var(--danger))",
         warning: "hsl(var(--warning))",
         info: "hsl(var(--info))",
+        triangle: {
+          canvas: "#060608",
+          surface: "#101014",
+          elevated: "#16161B",
+          inset: "#0B0B0E",
+          orange: "#FF5A1F",
+          orangeHover: "#FF733D",
+        },
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
