@@ -2962,13 +2962,13 @@
       "delta": "Delta",
       "deltaDesc": "Directional exposure, in equivalent shares of the underlying.",
       "gamma": "Gamma",
-      "gammaDesc": "How much delta changes per $1 move in the underlying.",
+      "gammaDesc": "How much delta changes per ₹1 move in the underlying.",
       "theta": "Theta",
-      "thetaDesc": "Daily time decay in dollars. Negative means the position bleeds value each day.",
+      "thetaDesc": "Daily time decay in ₹ (INR). Negative means the position bleeds value each day.",
       "vega": "Vega",
-      "vegaDesc": "Dollar P&L for a +1% move in implied volatility.",
+      "vegaDesc": "INR P&L for a +1% move in implied volatility.",
       "rho": "Rho",
-      "rhoDesc": "Dollar P&L for a +1% move in interest rates."
+      "rhoDesc": "INR P&L for a +1% move in interest rates."
     },
     "scenario": {
       "title": "Spot x IV Scenario Matrix",
