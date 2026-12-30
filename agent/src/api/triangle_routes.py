@@ -15,10 +15,11 @@ import time
 from collections import defaultdict, deque
 from dataclasses import asdict
 from datetime import date, datetime
+from pathlib import Path
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from backtest.engines.india_fno import (
     DEFAULT_LOT_SIZES,
@@ -27,7 +28,12 @@ from backtest.engines.india_fno import (
     monthly_expiry_date,
 )
 from src.api.security import require_auth
-from src.brokers.india_broker import list_supported_brokers
+from src.brokers.india_broker import (
+    BrokerSafetyError,
+    OrderRequest,
+    PaperIndiaBroker,
+    list_supported_brokers,
+)
 from src.india_calendar import IST, is_market_open_ist, is_trading_day, next_trading_day
 from src.india_config import (
     DEFAULT_BENCHMARK,
@@ -97,6 +103,8 @@ router = APIRouter(
 
 
 class FNOChargeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     instrument: Literal["FUT", "OPT"]
     side: Literal["BUY", "SELL"]
     price: float = Field(gt=0, le=1_000_000_000)
@@ -105,6 +113,8 @@ class FNOChargeRequest(BaseModel):
 
 
 class MarginEstimateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     instrument: Literal["FUT", "OPT"]
     side: Literal["BUY", "SELL"]
     spot_price: float = Field(gt=0, le=1_000_000_000)
@@ -113,6 +123,8 @@ class MarginEstimateRequest(BaseModel):
 
 
 class OptionRowPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     strike: float = Field(gt=0, le=1_000_000_000)
     call_oi: int = Field(default=0, ge=0, le=1_000_000_000)
     put_oi: int = Field(default=0, ge=0, le=1_000_000_000)
@@ -123,6 +135,8 @@ class OptionRowPayload(BaseModel):
 
 
 class OptionsAnalyticsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     underlying: str = Field(min_length=1, max_length=32)
     spot_price: float = Field(gt=0, le=1_000_000_000)
     rows: list[OptionRowPayload] = Field(min_length=1, max_length=500)
@@ -280,3 +294,151 @@ def get_option_chain_feeds() -> dict[str, object]:
     """List supported live NFO option-chain feed adapters."""
     from src.brokers.option_chain_feed import supported_option_chain_feeds
     return {"feeds": supported_option_chain_feeds()}
+
+
+@router.get("/option-chain/status")
+def get_option_chain_status() -> dict[str, object]:
+    """Report honestly whether a live NFO option-chain broker feed is configured."""
+    dhan_id = os.environ.get("DHAN_CLIENT_ID", "").strip()
+    dhan_token = os.environ.get("DHAN_ACCESS_TOKEN", "").strip()
+    if dhan_id and dhan_token:
+        return {
+            "status": "configured",
+            "is_live": False,
+            "source": "dhan_hq_v2",
+            "message": (
+                "Dhan HQ v2 credentials detected. Live chain fetch requires explicit "
+                "freshness verification before displaying Live status."
+            ),
+            "required_env_vars": ["DHAN_CLIENT_ID", "DHAN_ACCESS_TOKEN"],
+        }
+    return {
+        "status": "broker_not_configured",
+        "is_live": False,
+        "source": "none",
+        "message": (
+            "Broker Not Configured — set DHAN_CLIENT_ID and DHAN_ACCESS_TOKEN for "
+            "Dhan HQ v2 option chains, or upload a verified CSV/JSON snapshot."
+        ),
+        "required_env_vars": ["DHAN_CLIENT_ID", "DHAN_ACCESS_TOKEN"],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Paper Trading Endpoints (SQLite WAL, simulated ONLY, ₹5,00,000 default cap)
+# ---------------------------------------------------------------------------
+_PAPER_LOCK = threading.Lock()
+_PAPER_BROKER: Optional[PaperIndiaBroker] = None
+_DEFAULT_PAPER_CASH_INR = 1_000_000.0
+
+
+def _paper_db_path() -> Path:
+    configured = os.environ.get("TRIANGLE_PAPER_DB", "").strip()
+    if configured:
+        return Path(configured)
+    return Path(__file__).resolve().parents[2] / "data" / "triangle_paper.db"
+
+
+def _get_paper_broker() -> PaperIndiaBroker:
+    global _PAPER_BROKER
+    if _PAPER_BROKER is None:
+        db_path = _paper_db_path()
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        _PAPER_BROKER = PaperIndiaBroker(
+            initial_cash_inr=_DEFAULT_PAPER_CASH_INR,
+            db_path=db_path,
+        )
+    return _PAPER_BROKER
+
+
+def reset_paper_broker_singleton(db_path: Optional[Path] = None) -> PaperIndiaBroker:
+    """Replace the in-process paper broker singleton (used by tests and reset)."""
+    global _PAPER_BROKER
+    with _PAPER_LOCK:
+        target = db_path if db_path is not None else _paper_db_path()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            try:
+                target.unlink()
+            except OSError:
+                pass
+        _PAPER_BROKER = PaperIndiaBroker(
+            initial_cash_inr=_DEFAULT_PAPER_CASH_INR,
+            db_path=target,
+        )
+        return _PAPER_BROKER
+
+
+def _serialize_paper_state(broker: PaperIndiaBroker) -> dict[str, object]:
+    return {
+        "mode": "PAPER",
+        "simulated": True,
+        "cash_inr": round(broker.cash_inr, 2),
+        "max_order_value_inr": broker.risk.max_order_value_inr,
+        "paper_mode_only": True,
+        "halted": getattr(broker.risk, "halted", False),
+        "positions": [asdict(p) for p in broker.positions.values()],
+        "fills": [asdict(f) for f in broker.fills[-50:]],
+        "audit_log": [asdict(a) for a in broker.audit_log[-100:]],
+    }
+
+
+class PaperOrderPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    symbol: str = Field(min_length=1, max_length=32)
+    exchange: Literal["NSE", "BSE", "NFO"] = "NSE"
+    segment: Literal["EQ", "FUT", "OPT"] = "EQ"
+    side: Literal["BUY", "SELL"]
+    quantity: int = Field(gt=0, le=100_000)
+    price: float = Field(gt=0, le=10_000_000)
+    product: Literal["CNC", "MIS", "NRML"] = "CNC"
+    reasoning: str = Field(default="", max_length=300)
+    client_order_id: Optional[str] = Field(default=None, max_length=64)
+
+
+@router.get("/paper/state")
+def get_paper_state() -> dict[str, object]:
+    """Return simulated PAPER account state, positions, recent fills, and audit log."""
+    with _PAPER_LOCK:
+        return _serialize_paper_state(_get_paper_broker())
+
+
+@router.post("/paper/orders")
+def place_paper_order(payload: PaperOrderPayload) -> dict[str, object]:
+    """Execute a simulated PAPER order strictly gated by PaperIndiaBroker safety rails."""
+    with _PAPER_LOCK:
+        broker = _get_paper_broker()
+        try:
+            fill = broker.place_order(
+                OrderRequest(
+                    symbol=payload.symbol.strip().upper(),
+                    exchange=payload.exchange,
+                    segment=payload.segment,
+                    side=payload.side,
+                    quantity=payload.quantity,
+                    price=payload.price,
+                    product=payload.product,
+                    reasoning=payload.reasoning,
+                    client_order_id=payload.client_order_id,
+                ),
+            )
+        except BrokerSafetyError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "mode": "PAPER",
+            "simulated": True,
+            "fill": asdict(fill),
+            "state": _serialize_paper_state(broker),
+        }
+
+
+@router.post("/paper/reset")
+def reset_paper_account() -> dict[str, object]:
+    """Reset the simulated PAPER account back to default ₹10,00,000 cash."""
+    broker = reset_paper_broker_singleton()
+    with _PAPER_LOCK:
+        return _serialize_paper_state(broker)
+

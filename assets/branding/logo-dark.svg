@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="TRIANGLE logo dark">
+  <defs>
+    <linearGradient id="tGradDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF8C52"/>
+      <stop offset="55%" stop-color="#FF5A1F"/>
+      <stop offset="100%" stop-color="#C2380B"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="160" rx="24" fill="#060608"/>
+  <g transform="translate(36,24)">
+    <rect width="112" height="112" rx="26" fill="#101014" stroke="rgba(255,255,255,0.10)" stroke-width="2"/>
+    <polygon points="56,22 92,84 20,84" fill="none" stroke="url(#tGradDark)" stroke-width="8" stroke-linejoin="round"/>
+    <polygon points="56,48 73,77 39,77" fill="none" stroke="#FAFAFA" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+    <circle cx="56" cy="22" r="4.5" fill="#FF8C52"/>
+  </g>
+  <text x="176" y="88" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="52" font-weight="700" letter-spacing="4" fill="#FAFAFA">TRIANGLE</text>
+  <text x="178" y="118" font-family="JetBrains Mono, ui-monospace, monospace" font-size="14" font-weight="500" letter-spacing="2.2" fill="#FF733D">BHARAT TRADING SKILLS · INDIA-FIRST</text>
+</svg>

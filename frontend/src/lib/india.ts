@@ -40,30 +40,70 @@ const INDEX_ALIASES: Record<string, string> = {
   INDIAVIX: "^INDIAVIX",
 };
 
+const VALID_BARE_TICKER = /^[A-Z0-9&-]+$/;
+const VALID_SUFFIXED_TICKER = /^[A-Z0-9&_-]+\.(NS|BO)$/;
+const VALID_INDEX_CARET = /^\^[A-Z0-9_-]+$/;
+
+export interface SymbolValidationResult {
+  valid: boolean;
+  normalized: string;
+  error: string | null;
+}
+
 /**
  * Format a numeric value in Indian Rupees (₹) with lakh/crore grouping.
+ * Guards against IEEE 754 negative zero (-0) and non-finite values.
  */
 export function formatINR(amount: number, decimals = 2): string {
+  if (!Number.isFinite(amount)) return "—";
+  const safe = Math.abs(amount) < 1e-12 ? 0 : amount;
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
-  }).format(amount);
+  }).format(safe);
+}
+
+/**
+ * Validate and normalize an Indian stock ticker or index alias to Yahoo/Triangle format.
+ * Matches backend regex validation in agent/src/india_config.py.
+ */
+export function validateIndianSymbol(
+  symbol: string,
+  exchange: "NSE" | "BSE" = "NSE",
+): SymbolValidationResult {
+  const raw = symbol.trim().toUpperCase();
+  if (!raw) {
+    return { valid: false, normalized: "", error: "Enter an NSE/BSE ticker or index alias." };
+  }
+  if (raw in INDEX_ALIASES) {
+    return { valid: true, normalized: INDEX_ALIASES[raw], error: null };
+  }
+  if (VALID_INDEX_CARET.test(raw) || VALID_SUFFIXED_TICKER.test(raw)) {
+    return { valid: true, normalized: raw, error: null };
+  }
+  if (!VALID_BARE_TICKER.test(raw)) {
+    return {
+      valid: false,
+      normalized: "",
+      error: "Invalid symbol. Use letters, numbers, &, or - (e.g. RELIANCE, M&M, NIFTY 50).",
+    };
+  }
+  return {
+    valid: true,
+    normalized: `${raw}${exchange === "BSE" ? ".BO" : ".NS"}`,
+    error: null,
+  };
 }
 
 /**
  * Normalize a bare Indian stock ticker or index alias to Yahoo/Triangle format.
+ * Returns empty string for empty or invalid input.
  */
 export function normalizeIndianSymbol(
   symbol: string,
   exchange: "NSE" | "BSE" = "NSE",
 ): string {
-  const raw = symbol.trim().toUpperCase();
-  if (!raw) return "";
-  if (raw in INDEX_ALIASES) return INDEX_ALIASES[raw];
-  if (raw.startsWith("^") || raw.endsWith(".NS") || raw.endsWith(".BO")) {
-    return raw;
-  }
-  return `${raw}${exchange === "BSE" ? ".BO" : ".NS"}`;
+  return validateIndianSymbol(symbol, exchange).normalized;
 }

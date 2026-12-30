@@ -165,9 +165,19 @@ def _news(code, bucket):
         if rows and not articles:
             raise ValueError
     except Exception:
-        raise HTTPException(502, "news_unavailable") from None
-    return dict(source=provider, fetched_at=datetime.now(timezone.utc).isoformat(),
-                articles=list(articles.values()))
+        return dict(
+            source="unavailable",
+            available=False,
+            fetched_at=datetime.now(timezone.utc).isoformat(),
+            articles=[],
+            message="Live market news feed is unavailable in this environment.",
+        )
+    return dict(
+        source=provider,
+        available=True,
+        fetched_at=datetime.now(timezone.utc).isoformat(),
+        articles=list(articles.values()),
+    )
 
 
 @router.get("/news")
@@ -184,7 +194,10 @@ def market_news(symbol: str = Query("", max_length=40)):
         HTTPException: Unsupported symbol or unavailable upstream feed.
     """
     code = _loader_symbol(symbol.strip().upper()) if symbol.strip() else ""
-    if code and not re.fullmatch(r"[A-Z0-9][A-Z0-9.-]*\.(US|HK|SA|SH|SZ|BJ)", code):
+    if code and not re.fullmatch(
+        r"(\^(NSEI|NSEBANK|BSESN|INDIAVIX)|[A-Z0-9][A-Z0-9&._-]*\.(US|HK|SA|SH|SZ|BJ|NS|BO))",
+        code,
+    ):
         raise HTTPException(422, "unsupported_news_symbol")
     return _news(code, int(monotonic() // 20))
 

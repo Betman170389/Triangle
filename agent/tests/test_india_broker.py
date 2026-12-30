@@ -68,7 +68,10 @@ def test_paper_equity_buy_sell_roundtrip() -> None:
 
 
 def test_paper_fno_charges_deducted() -> None:
-    broker = PaperIndiaBroker(initial_cash_inr=2_500_000.0)
+    broker = PaperIndiaBroker(
+        initial_cash_inr=2_500_000.0,
+        risk_config=BrokerRiskConfig(max_order_value_inr=2_000_000.0),
+    )
     fill = broker.place_order(
         OrderRequest(
             symbol="NIFTY26DECFUT",

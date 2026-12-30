@@ -17,7 +17,8 @@
     }
   }
 
-  const dark = savedTheme === "dark" || (savedTheme !== "light" && prefersDark);
+  // Default Triangle to its signature Obsidian Dark terminal theme unless light is explicitly saved.
+  const dark = savedTheme !== "light";
   root.classList.toggle("dark", dark);
   root.style.colorScheme = dark ? "dark" : "light";
 })();
