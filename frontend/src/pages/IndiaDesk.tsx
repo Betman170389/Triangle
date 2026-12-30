@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Calculator, Calendar, Check, Clock, Copy, ShieldCheck, Triangle, Wifi, WifiOff } from "lucide-react";
+import { useNavigate } from "react-router";
+import { ArrowRight, Calculator, Calendar, Check, Clock, Copy, ExternalLink, ShieldCheck, Triangle, Wifi, WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import { INDIA_DEFAULTS, NIFTY_CORE_SYMBOLS, formatINR, validateIndianSymbol } from "@/lib/india";
 import {
@@ -7,6 +8,8 @@ import {
   type TriangleBrokerSpec,
   type TriangleMarketStatus,
 } from "@/lib/triangleApi";
+import { OptionChainPanel } from "@/components/india/OptionChainPanel";
+import { PaperTradingPanel } from "@/components/india/PaperTradingPanel";
 
 interface FNOEstimate {
   turnover: number;
@@ -127,6 +130,7 @@ function computeLocalFNOEstimate(params: {
 }
 
 export function IndiaDesk() {
+  const navigate = useNavigate();
   const [istClock, setIstClock] = useState("");
   const [apiConnected, setApiConnected] = useState(false);
   const [marketStatus, setMarketStatus] = useState<TriangleMarketStatus | null>(null);
@@ -508,6 +512,10 @@ export function IndiaDesk() {
         </section>
       </div>
 
+      {/* Core M3B Trading Workflows: Paper Order Ticket & Honest NSE Option Chain */}
+      <PaperTradingPanel />
+      <OptionChainPanel />
+
       {/* Brokers & Starter Prompts */}
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="tri-panel min-w-0 space-y-2.5 p-4">
@@ -544,36 +552,49 @@ export function IndiaDesk() {
         <section className="tri-panel min-w-0 space-y-2.5 p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold tracking-tight text-foreground">Starter AI Workflows (India)</h2>
-            <span className="text-[11px] text-muted-foreground">Click to copy prompt</span>
+            <span className="text-[11px] text-muted-foreground">Copy or launch in Copilot</span>
           </div>
           <div className="space-y-2">
             {STARTER_PROMPTS.map((item) => {
               const isCopied = copiedPrompt === item.title;
               return (
-                <button
+                <div
                   key={item.title}
-                  type="button"
-                  onClick={() => handleCopyPrompt(item.title, item.prompt)}
-                  className="group flex w-full items-start justify-between gap-3 rounded-lg border border-border/60 bg-background/70 p-2.5 text-left transition-colors hover:border-[#FF5A1F]/50 hover:bg-muted/40 focus:outline-none focus:ring-2 focus:ring-[#FF5A1F]/40"
+                  className="flex flex-col gap-2 rounded-lg border border-border/60 bg-background/70 p-2.5 transition-colors hover:border-[#FF5A1F]/45 sm:flex-row sm:items-start sm:justify-between sm:gap-3"
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-foreground">{item.title}</div>
                     <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{item.prompt}</p>
                   </div>
-                  <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded border border-border/70 bg-card px-2 py-0.5 text-[10px] font-medium text-muted-foreground group-hover:border-[#FF5A1F]/40 group-hover:text-foreground">
-                    {isCopied ? (
-                      <>
-                        <Check className="h-3 w-3 text-emerald-500" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" />
-                        Copy
-                      </>
-                    )}
-                  </span>
-                </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => navigate("/", { state: { paperDraft: item.prompt } })}
+                      className="inline-flex items-center gap-1 rounded bg-[#FF5A1F] px-2 py-1 text-[10px] font-semibold text-white transition-colors hover:bg-[#FF733D]"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      Launch
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyPrompt(item.title, item.prompt)}
+                      aria-label={`Copy ${item.title}`}
+                      className="inline-flex items-center gap-1 rounded border border-border/70 bg-card px-2 py-1 text-[10px] font-medium text-muted-foreground hover:border-[#FF5A1F]/40 hover:text-foreground"
+                    >
+                      {isCopied ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-500" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          Copy
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
               );
             })}
           </div>

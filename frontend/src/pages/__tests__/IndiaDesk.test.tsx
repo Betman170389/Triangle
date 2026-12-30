@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { IndiaDesk } from "@/pages/IndiaDesk";
 
 const mockToastSuccess = vi.fn();
@@ -19,8 +20,37 @@ vi.mock("@/lib/triangleApi", () => ({
     getBrokers: vi.fn().mockRejectedValue(new Error("offline")),
     calculateFNOCharges: vi.fn().mockRejectedValue(new Error("offline")),
     estimateMargin: vi.fn().mockRejectedValue(new Error("offline")),
+    getOptionChainStatus: vi.fn().mockResolvedValue({
+      status: "broker_not_configured",
+      is_live: false,
+      source: "none",
+      message: "Broker Not Configured — upload a CSV/JSON snapshot.",
+      required_env_vars: ["DHAN_CLIENT_ID", "DHAN_ACCESS_TOKEN"],
+    }),
+    analyzeOptionsChain: vi.fn(),
+    getPaperState: vi.fn().mockResolvedValue({
+      mode: "PAPER",
+      simulated: true,
+      cash_inr: 1000000,
+      max_order_value_inr: 500000,
+      paper_mode_only: true,
+      halted: false,
+      positions: [],
+      fills: [],
+      audit_log: [],
+    }),
+    placePaperOrder: vi.fn(),
+    resetPaperAccount: vi.fn(),
   },
 }));
+
+function renderIndiaDesk() {
+  return render(
+    <MemoryRouter>
+      <IndiaDesk />
+    </MemoryRouter>,
+  );
+}
 
 describe("IndiaDesk", () => {
   beforeEach(() => {
@@ -28,7 +58,7 @@ describe("IndiaDesk", () => {
   });
 
   it("rejects invalid ticker symbols instead of blindly appending .NS", () => {
-    render(<IndiaDesk />);
+    renderIndiaDesk();
     const input = screen.getByPlaceholderText("RELIANCE, TCS, BANKNIFTY...");
     fireEvent.change(input, { target: { value: "!!!@@@" } });
 
@@ -37,7 +67,7 @@ describe("IndiaDesk", () => {
   });
 
   it("blocks negative order price and zero lots without showing negative charges or -₹0.00", () => {
-    render(<IndiaDesk />);
+    renderIndiaDesk();
     const priceInput = screen.getByLabelText("Order Price (₹)");
     fireEvent.change(priceInput, { target: { value: "-100" } });
 
@@ -50,17 +80,26 @@ describe("IndiaDesk", () => {
     expect(screen.queryByText(/-₹/)).not.toBeInTheDocument();
   });
 
-  it("makes Starter AI Workflow cards interactive copy buttons", async () => {
+  it("shows honest Broker Not Configured and PAPER · SIMULATED labels", async () => {
+    renderIndiaDesk();
+    const badges = await screen.findAllByText(/Broker Not Configured/i);
+    expect(badges.length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/PAPER · SIMULATED/i)).toBeInTheDocument();
+    expect(screen.getByText(/Safety cap enforced: ₹5,00,000/i)).toBeInTheDocument();
+  });
+
+  it("makes Starter AI Workflow cards interactive copy & launch controls", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
 
-    render(<IndiaDesk />);
-    const cardBtn = screen.getByRole("button", { name: /NIFTY 50 Momentum Backtest/i });
-    fireEvent.click(cardBtn);
+    renderIndiaDesk();
+    const copyBtn = screen.getByRole("button", { name: "Copy NIFTY 50 Momentum Backtest" });
+    fireEvent.click(copyBtn);
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledTimes(1);
     });
     expect(mockToastSuccess).toHaveBeenCalled();
+    expect(screen.getAllByRole("button", { name: /Launch/i }).length).toBeGreaterThanOrEqual(1);
   });
 });
