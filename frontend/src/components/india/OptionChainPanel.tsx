@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import * as echarts from "echarts";
+import type { ECharts } from "echarts";
 import { AlertTriangle, BarChart3, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -70,7 +70,7 @@ export function OptionChainPanel() {
   const [loading, setLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const chartRef = useRef<HTMLDivElement>(null);
-  const chartInstance = useRef<echarts.ECharts | null>(null);
+  const chartInstance = useRef<ECharts | null>(null);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -91,45 +91,54 @@ export function OptionChainPanel() {
 
   useEffect(() => {
     if (!chartRef.current || !snapshot || snapshot.rows.length === 0) return;
-    if (!chartInstance.current) {
-      chartInstance.current = echarts.init(chartRef.current);
-    }
-    const base = buildTriangleChartBase();
-    const sorted = [...snapshot.rows].sort((a, b) => a.strike - b.strike);
-    chartInstance.current.setOption({
-      ...base,
-      legend: {
-        top: 0,
-        right: 8,
-        textStyle: { color: TRIANGLE_COLORS.textSecondary, fontSize: 11 },
-      },
-      xAxis: {
-        ...base.xAxis,
-        type: "category",
-        data: sorted.map((r) => String(r.strike)),
-      },
-      yAxis: {
-        ...base.yAxis,
-        type: "value",
-      },
-      series: [
-        {
-          name: "Call OI",
-          type: "bar",
-          data: sorted.map((r) => r.call_oi),
-          itemStyle: { color: TRIANGLE_COLORS.baselineBar, borderRadius: [3, 3, 0, 0] },
-        },
-        {
-          name: "Put OI",
-          type: "bar",
-          data: sorted.map((r) => r.put_oi),
-          itemStyle: { color: TRIANGLE_BAR_GRADIENT, borderRadius: [3, 3, 0, 0] },
-        },
-      ],
-    });
+    let cancelled = false;
     const onResize = () => chartInstance.current?.resize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+
+    void import("echarts").then((echarts) => {
+      if (cancelled || !chartRef.current) return;
+      if (!chartInstance.current) {
+        chartInstance.current = echarts.init(chartRef.current);
+      }
+      const base = buildTriangleChartBase();
+      const sorted = [...snapshot.rows].sort((a, b) => a.strike - b.strike);
+      chartInstance.current.setOption({
+        ...base,
+        legend: {
+          top: 0,
+          right: 8,
+          textStyle: { color: TRIANGLE_COLORS.textSecondary, fontSize: 11 },
+        },
+        xAxis: {
+          ...base.xAxis,
+          type: "category",
+          data: sorted.map((r) => String(r.strike)),
+        },
+        yAxis: {
+          ...base.yAxis,
+          type: "value",
+        },
+        series: [
+          {
+            name: "Call OI",
+            type: "bar",
+            data: sorted.map((r) => r.call_oi),
+            itemStyle: { color: TRIANGLE_COLORS.baselineBar, borderRadius: [3, 3, 0, 0] },
+          },
+          {
+            name: "Put OI",
+            type: "bar",
+            data: sorted.map((r) => r.put_oi),
+            itemStyle: { color: TRIANGLE_BAR_GRADIENT, borderRadius: [3, 3, 0, 0] },
+          },
+        ],
+      });
+      window.addEventListener("resize", onResize);
+    });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("resize", onResize);
+    };
   }, [snapshot]);
 
   useEffect(() => {

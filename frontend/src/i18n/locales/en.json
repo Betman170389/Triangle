@@ -3443,7 +3443,7 @@
     "workspace": "Research workspace",
     "researchSymbol": "Research {{symbol}}. Explain its recent price moves and cite your sources.",
     "filingsFailed": "Filings could not be loaded. Try again.",
-    "newsFailed": "Refresh failed. Retry or switch symbols.",
+    "newsFailed": "Live market news feed is unavailable right now. Retry when online or switch symbols.",
     "noFilings": "No matching filings in the selected window.",
     "broadcast": "Listen to news",
     "readStory": "Read aloud",

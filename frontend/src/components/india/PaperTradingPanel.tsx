@@ -6,11 +6,13 @@ import {
   type TrianglePaperState,
 } from "@/lib/triangleApi";
 import { formatINR } from "@/lib/india";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 
 export function PaperTradingPanel() {
   const [state, setState] = useState<TrianglePaperState | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
 
   const [symbol, setSymbol] = useState("RELIANCE.NS");
   const [exchange, setExchange] = useState<"NSE" | "BSE" | "NFO">("NSE");
@@ -150,7 +152,7 @@ export function PaperTradingPanel() {
           </button>
           <button
             type="button"
-            onClick={() => void handleReset()}
+            onClick={() => setResetOpen(true)}
             className="rounded border border-border bg-background px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
           >
             Reset
@@ -341,6 +343,21 @@ export function PaperTradingPanel() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={resetOpen}
+        title="Reset simulated PAPER account?"
+        description="This clears all open PAPER positions, fills, and audit log entries and resets simulated cash to ₹10,00,000. This cannot be undone."
+        confirmLabel="Reset PAPER Account"
+        cancelLabel="Cancel"
+        tone="destructive"
+        initialFocus="cancel"
+        onCancel={() => setResetOpen(false)}
+        onConfirm={() => {
+          setResetOpen(false);
+          void handleReset();
+        }}
+      />
     </section>
   );
 }

@@ -88,6 +88,7 @@ agent/uploads/
 /config.yaml
 /swarm-agent.json
 /strategy_discovery.db
+agent/data/
 /alpaca.json
 /binance.json
 /dhan.json
