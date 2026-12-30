@@ -1,203 +1,185 @@
-<p align="center">
-  <img src="assets/triangle/triangle-banner.jpg" alt="Triangle — AI-Native Trading & Quant Research for Indian Markets" width="100%" />
-</p>
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/logo-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/branding/logo-light.svg">
+  <img alt="TRIANGLE Logo" src="assets/branding/logo.svg" width="320">
+</picture>
+
+# TRIANGLE
+
+### An India-First AI-Native Quantitative Trading Platform
+
+*Part of the **Bharat Trading Skills** ecosystem · Local-First · BYOK · Simulated PAPER Trading Only*
 
 <p align="center">
-  <strong>AI-native trading, backtesting, and quantitative research platform built exclusively for Indian traders.</strong>
+  <img src="https://img.shields.io/badge/status-private%20beta%20(rc--private--beta--v1)-FF5A1F?style=flat-square" alt="Status: Private Beta">
+  <img src="https://img.shields.io/badge/mode-PAPER%20trading%20only-16161B?style=flat-square&logoColor=white" alt="Mode: PAPER Trading Only">
+  <img src="https://img.shields.io/badge/architecture-local--first%20%7C%20BYOK-101014?style=flat-square" alt="Local-First | BYOK">
+  <img src="https://img.shields.io/badge/markets-NSE%20%7C%20BSE%20%7C%20NFO-060608?style=flat-square" alt="Markets: NSE | BSE | NFO">
+  <img src="https://img.shields.io/badge/license-MIT%20(upstream%20base)-2B2B33?style=flat-square" alt="License: MIT (upstream base)">
 </p>
 
-<p align="center">
-  <a href="https://betman170389.github.io/triangle-website/"><img src="https://img.shields.io/badge/Live%20Website-triangle--website-F97316?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Website" /></a>
-  <img src="https://img.shields.io/badge/Markets-NSE%20%7C%20BSE%20%7C%20NFO-0F172A?style=for-the-badge" alt="Markets: NSE BSE NFO" />
-  <img src="https://img.shields.io/badge/Timezone-IST%20(UTC%2B5%3A30)-F97316?style=for-the-badge" alt="Timezone: IST" />
-  <img src="https://img.shields.io/badge/Currency-INR%20(%E2%82%B9)-1E3A8A?style=for-the-badge" alt="Currency: INR" />
-  <img src="https://img.shields.io/badge/Stack-FastAPI%20%2B%20React%2019-059669?style=for-the-badge" alt="Stack" />
-  <img src="https://img.shields.io/badge/Base%20License-MIT-334155?style=for-the-badge" alt="MIT License" />
-</p>
+[Documentation](docs/README.md) · [Installation](docs/installation/README.md) · [Features](docs/features/README.md) · [Architecture](docs/architecture/README.md) · [API Reference](docs/api/README.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md)
 
-<p align="center">
-  <a href="https://betman170389.github.io/triangle-website/"><b>🌐 Live Website</b></a> •
-  <a href="#-live-product-preview">Preview</a> •
-  <a href="#-real-world-use-cases">Use Cases</a> •
-  <a href="#-architecture">Architecture</a> •
-  <a href="#-indian-broker-support">Brokers</a> •
-  <a href="#-api-reference">API</a> •
-  <a href="#-quickstart">Quickstart</a>
-</p>
+<br>
 
-> **Product Website & Interactive Overview:** Explore Triangle's features, filterable use cases, live F&amp;O charges calculator, and safety architecture at **https://betman170389.github.io/triangle-website/**.
+<img src="assets/branding/README-hero.png" alt="TRIANGLE — An India-First AI-Native Quantitative Trading Platform" width="100%">
+
+</div>
 
 ---
 
-## ▲ What Is Triangle?
-
-Most AI trading tools are built for US stocks or crypto — ignoring Indian settlement rules, statutory taxes, F&O lot sizes, and IST market hours. **Triangle** re-engineers the open-source MIT engine [`HKUDS/Vibe-Trading`](https://github.com/HKUDS/Vibe-Trading) **exclusively for Indian markets (NSE, BSE & NFO)**:
-
-- **IST-Native Sessions (`09:15–15:30 IST`)** — Built-in NSE/BSE holiday calendar (2025–2026), pre-open awareness (`09:00–09:15`), and automatic holiday-adjusted F&O expiry shifting.
-- **Exact Indian Cost Modeling (`₹`)** — Realistic Brokerage, STT, NSE transaction charges, SEBI turnover fee, Stamp Duty, 18% GST, and DP charge modeling across both **cash equities** and **F&O**.
-- **Paper-First Safety Rails** — Every broker order passes through a global kill switch, per-order INR value cap, IST market-hours gate, explicit `allow_live_orders` opt-in, and an immutable audit log.
-- **Indian Rupee Formatting (`en-IN`)** — All metrics, margins, and P&L render natively with lakh/crore grouping (e.g., `₹2,81,250`).
+> [!IMPORTANT]
+> **Research & Simulated Trading Only.** TRIANGLE (`rc-private-beta-v1` @ `e24bd5e`) is a single-user, **local-first** quantitative research and **PAPER trading** workstation. Live-money broker execution is **disabled**, and a backend **₹5,00,000** safety cap is enforced on simulated orders. TRIANGLE is **not** a SEBI-registered investment adviser, broker, exchange-affiliated service, or institutional execution system.
 
 ---
 
-## 📸 Live Product Preview
+## What is TRIANGLE?
+
+Most open-source trading tools assume US equities, USD pricing, EST calendars, or cloud-hosted SaaS subscriptions. **TRIANGLE** re-engineers the open-source `HKUDS/Vibe-Trading` research stack into an **India-first, local-first, Obsidian Dark trading workstation** tailored for Indian market conventions.
+
+- **Who it is built for:** Independent Indian traders, options traders, quantitative researchers, strategy developers, algorithmic trading learners, AI enthusiasts, FinTech developers, and open-source contributors.
+- **Why India-first:** Standardizes **IST**, **NSE / BSE / NFO**, **₹** currency formatting, Indian benchmark indices (`NIFTY 50`, `BANK NIFTY`, `SENSEX`), monthly expiry awareness, and Indian statutory F&O charge estimation (brokerage, STT, exchange fees, GST, SEBI turnover fee, stamp duty).
+- **Why local-first:** Runs entirely on `127.0.0.1` (`FastAPI` + `React/Vite` + `SQLite WAL`) with **zero telemetry** and zero mandatory cloud accounts.
+- **Why AI-native (BYOK):** Plug in **your own LLM API key** in Settings to power the AI Research Desk and modular research skills — your keys and prompts stay under your control.
+- **Why open-source-first:** Preserves upstream attribution (`LICENSE`, `NOTICE`) and welcomes community inspection, testing, and documentation contributions.
+
+---
+
+## Product Vision
+
+**Available today (`rc-private-beta-v1`):** A unified, tested local workstation for Indian market overview, symbol resolution, F&O charge estimation, CSV/JSON option-chain analysis, Options Lab payoff/Greeks visualization, persistent SQLite WAL **PAPER trading**, and BYOK AI research workflows.
+
+**Planned next (not yet implemented):** Historical multi-leg **`IndiaFNOEngine`** backtesting across NSE expiry cycles (Milestone 4 — see [`guides/india-fno-engine-spec.md`](guides/india-fno-engine-spec.md)), hardened read-only broker adapters (Milestone 5), and broader release readiness (Milestone 6). See [ROADMAP.md](ROADMAP.md) for details — no release dates are promised.
+
+---
+
+## Key Features (Verified in `rc-private-beta-v1`)
+
+| Feature | What It Does | Why It Matters | Who Benefits | How to Access | Current Limitations |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **India Desk** | Unified Obsidian Dark terminal with 4-tile KPI ribbon (`PAPER MODE`, IST market status, Monthly Expiry, configured broker adapters). | Consolidates Indian market workflows in one dense, readable workspace. | Indian traders & quants | `/india` | Market status is IST clock/calendar-based; live broker execution is disabled. |
+| **Market Pulse & Indices** | Displays `NIFTY 50`, `BANK NIFTY`, and `SENSEX` benchmarks plus an offline-safe Market News (`^NSEI`) panel. | Replaces non-Indian defaults with relevant domestic benchmarks. | All users | `/` | External feeds (e.g., `yfinance`) are best-effort/delayed; offline news degrades calmly (`available: false`). |
+| **NSE / BSE Symbol Resolver** | Validates Indian tickers (`.NS`, `.BO`, `^NSEI`, `^NSEBANK`, `^BSESN`, `^INDIAVIX`) via strict backend regex. | Prevents malformed symbols before downstream API calls. | Traders & developers | `/india` | Uses curated lookup and optional `TRIANGLE_FNO_UNIVERSE_FILE` CSV/JSON override. |
+| **NFO F&O Charges & Margin Calculator** | Models brokerage, STT, exchange transaction fees, GST, SEBI fee, and stamp duty with `extra="forbid"` validation. | Reveals post-cost breakevens before entering simulated positions. | F&O traders & learners | `/india` | Estimates are informational only; verify against broker contract notes. |
+| **Option Chain & CSV/JSON Snapshots** | Displays strikes and lazy-loaded ECharts OI charts; accepts manual CSV/JSON uploads with provenance labels. | Enables option-chain analysis without forcing broker credentials. | Options traders | `/india` → Option Chain | Reports `broker_not_configured` when Dhan HQ v2 credentials are absent; uploads are never labeled live. |
+| **Paper Trading (SQLite WAL)** | Executes **PAPER-only** simulated orders, tracks positions & P&L, deducts modeled charges, and persists across restarts. | Safe, auditable practice with zero capital risk. | New & experienced traders | `/india`, `/paper-trading` | Backend **₹5,00,000** single-order safety cap; simulated fills only. |
+| **Options Lab & Payoff Analysis** | Multi-leg builder showing **Expiry Payoff** curve, entry cost, breakevens, max loss, and **Portfolio Greeks**. | Visualizes risk/reward and Greeks sensitivities analytically. | Options traders & learners | `/options` | Analytical model only; historical multi-leg backtester is planned for M4. |
+| **AI Research Desk (BYOK)** | Structured research question form, templates, recent runs, and run plans using user-supplied LLM keys. | Keeps AI usage transparent and vendor-independent. | Researchers & AI enthusiasts | `/desk` | Requires your own LLM API key; provider billing applies directly to you. |
+| **Settings & Local-First Controls** | Setup checklist, local API access panel, and LLM Settings UI bound to `127.0.0.1`. | Simple onboarding with no SaaS account required. | Every local user | `/settings` | Single-user local workstation; not hardened for public multi-user hosting. |
+
+> Full feature breakdown: [`docs/features/README.md`](docs/features/README.md) · Backend safety rules: [`docs/security/README.md`](docs/security/README.md)
+
+---
+
+## Product Screenshots
+
+All screenshots below were captured **directly from the running TRIANGLE application** (`http://127.0.0.1:5173`, Obsidian Dark mode, zero console errors) — no AI-generated mockups.
+
+### India Desk (`/india` — Desktop `1440×900`)
+*Compact 4-tile KPI ribbon (`PAPER MODE`, IST market status, Monthly Expiry, configured broker adapters), NSE/BSE Symbol Resolver, NFO F&O Charges & Margin Calculator, and Paper Order Ticket & Blotter.*
+
+![TRIANGLE India Desk Desktop](assets/screenshots/india-desk-desktop.png)
+
+### Main Dashboard & Market Pulse (`/` — Desktop `1440×900`)
+*Indian benchmark indices (`NIFTY 50`, `BANK NIFTY`, `SENSEX`) paired with the graceful offline Market News (`^NSEI`) panel.*
+
+![TRIANGLE Main Dashboard Desktop](assets/screenshots/dashboard-home-desktop.png)
+
+### Options Lab — Strategy Builder & Expiry Payoff (`/options` — Desktop `1440×900`)
+*Multi-leg strategy payoff chart with entry cost, breakevens, and max loss calculation.*
+
+![TRIANGLE Options Lab Desktop](assets/screenshots/options-lab-desktop.png)
+
+### Options Lab — Portfolio Greeks (`/options` — Desktop `1440×900`)
+*Settled Expiry Payoff chart alongside computed Delta, Gamma, Theta, Vega, and Rho metrics.*
+
+![TRIANGLE Options Lab Greeks Desktop](assets/screenshots/options-lab-greeks-desktop.png)
+
+### Paper Trading (`/paper-trading` — Desktop `1440×900`)
+*Accounts and Personal Strategies tabs, account snapshot, and new paper account controls.*
+
+![TRIANGLE Paper Trading Desktop](assets/screenshots/paper-trading-desktop.png)
+
+### AI Research Desk (`/desk` — Desktop `1440×900`)
+*Structured research question workflow, templates, recent runs, and run plan panel (BYOK LLM).*
+
+![TRIANGLE AI Research Desk Desktop](assets/screenshots/ai-research-desk-desktop.png)
+
+### Settings & Local API Setup (`/settings` — Desktop `1440×900`)
+*Setup checklist, local API access status, and Bring Your Own Key (BYOK) LLM configuration.*
+
+![TRIANGLE Settings Desktop](assets/screenshots/settings-desktop.png)
+
+### Mobile Responsive Layout (`/india` — Mobile `390×844`)
+*Collapsed navigation header, 2×2 KPI grid, and vertically stacked Symbol Resolver and F&O Calculator.*
 
 <p align="center">
-  <img src="assets/triangle/india-desk-live.png" alt="Triangle India Desk running live with FastAPI backend" width="100%" />
-</p>
-<p align="center">
-  <sub><b>Triangle India Desk (<code>/india</code>)</b> running live against FastAPI — showing IST session status, holiday-adjusted monthly expiry, NSE/BSE symbol resolution (<code>TCS → TCS.NS</code>), real-time NFO F&amp;O statutory charges &amp; margin calculation (<code>via FastAPI</code>), Indian broker readiness, and starter AI workflows.</sub>
+  <img src="assets/screenshots/india-desk-mobile.png" alt="TRIANGLE India Desk Mobile" width="320">
 </p>
 
 ---
 
-## 🎯 Real-World Use Cases
+## Quickstart
 
-### 1. NIFTY 50 & BSE Cash-Equity Strategy Backtesting
-> *"Backtest a 20/50 EMA crossover on `RELIANCE.NS`, `TCS.NS`, and `HDFCBANK.NS` over the past 2 years with realistic Indian delivery charges and compare against `^NSEI`."*
+TRIANGLE runs locally on **Python 3.11/3.12** and **Node.js 20/22**.
 
-- Uses [`IndiaEquityEngine`](agent/backtest/engines/india_equity.py) with **T+1 settlement**, configurable **circuit bands (2% / 5% / 10% / 20%)**, and default no-overnight retail short delivery.
-- Deducts the full statutory cost stack (STT, NSE txn charge, SEBI fee, Stamp Duty, 18% GST, DP charge) so backtest returns reflect real post-cost P&L.
-
-### 2. BANKNIFTY & NIFTY Expiry Structure Analysis
-> *"Analyze the current NIFTY options chain: compute PCR, Max Pain, ATM straddle implied move, and key Call/Put OI support and resistance."*
-
-- Powered by [`india_options_analytics.py`](agent/src/india_options_analytics.py) — computes **Put-Call Ratio (OI & Volume)**, **Max Pain strike**, **ATM straddle price & implied move %**, **Call/Put OI walls**, and **IST trading days to expiry**.
-
-### 3. Pre-Trade NFO F&O Charges & Margin Budgeting
-> *"Calculate itemized charges and estimated SPAN + Exposure margin for 2 lots of NIFTY Futures or selling 1 lot of NIFTY Options."*
-
-- Interactive calculator on **India Desk** (`/india`) and REST endpoints (`/api/triangle/fno-charges`, `/api/triangle/margin`) backed by [`india_fno.py`](agent/backtest/engines/india_fno.py).
-- Distinguishes **long options (premium only)** from **futures and short options (SPAN + Exposure approximation)** and uses configurable lot sizes (`NIFTY: 75`, `BANKNIFTY: 30`, `FINNIFTY: 65`, `MIDCPNIFTY: 120`, `NIFTYNXT50: 25`).
-
-### 4. Safe Paper Trading Before Going Live
-> *"Run a simulated NSE equity or NFO trade during market hours with automatic charge deduction and full reasoning audit trail."*
-
-- [`PaperIndiaBroker`](agent/src/brokers/india_broker.py) tracks INR cash balance, average entry price, realized P&L after charges, and an immutable audit log of **every accepted and rejected order**.
-
-### 5. NSE Sector Rotation & Factor Research
-> *"Compare 90-day relative strength across IT (`TCS.NS`), Banking (`HDFCBANK.NS`), Pharma (`SUNPHARMA.NS`), and Auto (`M&M.NS`)."*
-
-- Leverages the underlying Alpha Zoo, Research Lab, and multi-agent Desk inherited from `HKUDS/Vibe-Trading`, paired with Triangle's India-only prompts in [`triangle_prompts.py`](agent/src/triangle_prompts.py).
-
-### 6. Multi-Broker Order Dispatch (Opt-In Only)
-> *"Route validated limit orders through Zerodha Kite Connect, Dhan HQ, Fyers API v3, or Angel One SmartAPI — strictly behind Triangle's risk gates."*
-
-- Stdlib-only REST adapters in [`live_adapters.py`](agent/src/brokers/live_adapters.py) enforce 5 hard checks before any network call: `allow_live_orders=True`, kill switch off, INR order cap, IST market hours, and required credentials present.
-
----
-
-## 🏗 Architecture
-
-```mermaid
-flowchart LR
-    UI["React + Vite Frontend\nTriangle India Desk (/india)"]
-    API["FastAPI Router\n/api/triangle/*"]
-    CORE["India Core\nConfig · Calendar · F&O\nOptions Analytics · Prompts"]
-    RISK["Safety Gate\nKill Switch · INR Cap\nIST Hours · Audit Log"]
-    PAPER["PaperIndiaBroker\n(Default Active)"]
-    LIVE["Live REST Adapters\nZerodha · Dhan\nFyers · Angel One"]
-
-    UI -->|"JSON + Live API\n(with local fallback)"| API
-    API --> CORE
-    API --> RISK
-    RISK --> PAPER
-    RISK -->|"allow_live_orders=True"| LIVE
+```bash
+git clone https://github.com/Betman170389/Triangle.git
+cd Triangle
+git checkout rc-private-beta-v1
 ```
 
-| Layer | File | Purpose |
+| Platform | Startup Command | Verification Status |
 | :--- | :--- | :--- |
-| **India Defaults** | [`agent/src/india_config.py`](agent/src/india_config.py) | `india_equity`, `NSE`, `^NSEI`, `INR`/`₹`, `Asia/Kolkata`, `normalize_indian_symbol()`, `format_inr()` |
-| **Trading Calendar** | [`agent/src/india_calendar.py`](agent/src/india_calendar.py) | 2025–2026 NSE/BSE holidays, IST session check, holiday expiry shift |
-| **Cash Equity Engine** | [`agent/backtest/engines/india_equity.py`](agent/backtest/engines/india_equity.py) | T+1 delivery, circuit bands, Indian statutory cost stack |
-| **NFO F&O Engine** | [`agent/backtest/engines/india_fno.py`](agent/backtest/engines/india_fno.py) | Configurable lot sizes, holiday-adjusted expiry, futures/options charges, SPAN+Exposure margin |
-| **Options Analytics** | [`agent/src/india_options_analytics.py`](agent/src/india_options_analytics.py) | PCR (OI & Volume), Max Pain, ATM straddle, implied move, S/R strikes |
-| **Broker & Safety** | [`agent/src/brokers/india_broker.py`](agent/src/brokers/india_broker.py) | Unified specs, risk config, `PaperIndiaBroker`, immutable audit trail |
-| **Live Adapters** | [`agent/src/brokers/live_adapters.py`](agent/src/brokers/live_adapters.py) | Zerodha Kite, Dhan HQ, Fyers v3, Angel One SmartAPI REST clients |
-| **India Prompts** | [`agent/src/triangle_prompts.py`](agent/src/triangle_prompts.py) | India-exclusive system prompt & starter workflows |
-| **FastAPI Routes** | [`agent/src/api/triangle_routes.py`](agent/src/api/triangle_routes.py) | `/api/triangle/*` endpoints mounted in [`agent/api_server.py`](agent/api_server.py) |
-| **Web Dashboard** | [`frontend/src/pages/IndiaDesk.tsx`](frontend/src/pages/IndiaDesk.tsx) | Dedicated `/india` workspace with live API indicator & offline fallback |
-| **API Client & Lib** | [`frontend/src/lib/triangleApi.ts`](frontend/src/lib/triangleApi.ts), [`india.ts`](frontend/src/lib/india.ts) | Typed client, `en-IN` INR formatter, symbol normalizer |
+| **Linux / Ubuntu** | `bash scripts/start_triangle.sh` | Verified on Ubuntu 24.04 |
+| **macOS** | `bash scripts/start_triangle.sh` | POSIX script supported (not hardware-tested here) |
+| **Windows 11** | `powershell -ExecutionPolicy Bypass -File scripts\start_triangle.ps1` | Script hardened (`npm ci` check); **not yet verified on native Windows 11** |
+
+Open **`http://127.0.0.1:5173`** in your browser once started.
+
+> **BYOK Cost Note:** AI features are optional and use **your own API key**. Requests made through your key may incur provider charges. Never commit `.env`, API keys, or broker credentials.
+
+Complete step-by-step instructions (including shutdown, restart, SQLite backup/restore, troubleshooting, and uninstallation): [**`docs/installation/README.md`**](docs/installation/README.md).
 
 ---
 
-## 🔌 Indian Broker Support
+## Architecture at a Glance
 
-| Broker | Segments | Status | Local Env Variables |
-| :--- | :--- | :--- | :--- |
-| **Triangle Paper Broker** | NSE, BSE, NFO | 🟢 **Default Active** | Built-in (no keys required) |
-| **Zerodha Kite Connect** | NSE, BSE, NFO | 🟡 **Adapter Ready** | `KITE_API_KEY`, `KITE_API_SECRET`, `KITE_ACCESS_TOKEN` |
-| **Dhan HQ** | NSE, BSE, NFO | 🟡 **Adapter Ready** | `DHAN_CLIENT_ID`, `DHAN_ACCESS_TOKEN` |
-| **Fyers API v3** | NSE, BSE, NFO | 🟡 **Adapter Ready** | `FYERS_APP_ID`, `FYERS_SECRET_KEY`, `FYERS_ACCESS_TOKEN` |
-| **Angel One SmartAPI** | NSE, BSE, NFO | 🟡 **Adapter Ready** | `ANGEL_API_KEY`, `ANGEL_JWT_TOKEN`, `ANGEL_CLIENT_ID` |
+One authoritative FastAPI backend (`agent/src/api_server.py`, `215+` routes) serves one React 18 + TypeScript + Tailwind + ECharts frontend (`frontend/`), backed by local **SQLite WAL** persistence.
 
-> **Security:** Broker credentials are read strictly from local environment variables. Never commit `.env` files or API tokens to GitHub.
+See the full architecture documentation with **5 Mermaid diagrams** (system overview, request flow, paper order lifecycle, AI provider integration, and local runtime flow): [**`docs/architecture/README.md`**](docs/architecture/README.md).
 
 ---
 
-## 🌐 API Reference
+## Use Cases
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/triangle/defaults` | Market, exchange, currency, IST hours, lot sizes, universe & starter prompts |
-| `GET` | `/api/triangle/symbol?symbol=TCS&exchange=NSE` | Normalize bare ticker or index alias (`NIFTY 50`, `BANKNIFTY`, `SENSEX`) |
-| `GET` | `/api/triangle/market-status` | Live IST open / pre-open / closed status & next trading day |
-| `GET` | `/api/triangle/expiry?year=2026&month=12` | Holiday-adjusted monthly F&O expiry date |
-| `POST` | `/api/triangle/fno-charges` | Itemized INR brokerage, STT, NSE txn, SEBI fee, Stamp Duty & GST |
-| `POST` | `/api/triangle/margin` | Estimated SPAN + Exposure margin (or option premium) in INR |
-| `POST` | `/api/triangle/options-analytics` | PCR, Max Pain, ATM straddle, implied move & OI support/resistance |
-| `GET` | `/api/triangle/brokers` | Supported Indian brokers & required environment variable names |
+Practical workflows documented for all 8 audiences in [**`docs/user-guide/README.md`**](docs/user-guide/README.md):
+
+1. Independent Traders · 2. Options Traders · 3. Quantitative Researchers · 4. Strategy Developers · 5. Algorithmic Trading Learners · 6. AI Enthusiasts · 7. FinTech Developers · 8. Open-Source Contributors.
 
 ---
 
-## 🚀 Quickstart
+## Roadmap & Status
 
-### 1. Configure Environment
-```bash
-cp agent/.env.example agent/.env
-# Add your LLM key (OPENROUTER_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY)
-# Keep TRIANGLE_PAPER_MODE=true while testing
-```
+- **Completed:** M1 (Trust & Validation Hotfix), M2 (Unified Runtime & India Localization), M2.1 (Stabilization & Verification), M3A–M3D (Obsidian Design System, SQLite WAL Paper Trading, Option Chain Provenance, Lazy ECharts), and RC Freeze (`rc-private-beta-v1` @ `e24bd5e`).
+- **Current:** Controlled single-user private beta, native Windows 11 verification, and trader feedback triage.
+- **Planned:** M4 (`IndiaFNOEngine` backtester), M5 (advanced broker integrations & security hardening), M6 (broader beta & release readiness).
 
-### 2. Start Backend (FastAPI on port `8899`)
-```bash
-# Full backend (requires installing project dependencies)
-pip install -e ".[dev]"
-uvicorn agent.api_server:app --host 127.0.0.1 --port 8899
-```
-
-### 3. Start Frontend (Vite on port `5173`)
-```bash
-cd frontend
-npm ci
-npm run dev -- --host 127.0.0.1 --port 5173
-```
-
-Open **`http://localhost:5173/india`** to launch **Triangle India Desk**.
+Full details: [**`ROADMAP.md`**](ROADMAP.md) · History: [**`CHANGELOG.md`**](CHANGELOG.md).
 
 ---
 
-## ✅ Verification Status
+## Contributing & Governance
 
-- **Frontend TypeScript & Build:** `npm run build` (`tsc -b && vite build`) — **Passed**
-- **Frontend Tests (Vitest):** `Layout.test.tsx` (18/18) + `Navigation.test.tsx` (8/8) — **26 / 26 Passed**
-- **Backend Python Core:** All 7 India modules (`india_config`, `india_calendar`, `india_fno`, `india_broker`, `live_adapters`, `india_options_analytics`, `triangle_prompts`) — **`py_compile` + unit assertions Passed**
-- **Live Browser Check:** Verified `India Desk · Triangle` rendering live against FastAPI (`Live API`, `via FastAPI`, IST clock, `2026-12-31` expiry, `TCS → TCS.NS`)
-
----
-
-## 📚 Additional Documentation
-
-- [`TRIANGLE_INDIA_PLAN.md`](TRIANGLE_INDIA_PLAN.md) — Phased build checklist & completed milestones
-- [`README_UPSTREAM.md`](README_UPSTREAM.md) — Original upstream `HKUDS/Vibe-Trading` documentation
-- [`LICENSE`](LICENSE) & [`NOTICE`](NOTICE) — MIT License preserved in full
+- [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) · [SUPPORT.md](SUPPORT.md) · [GOVERNANCE.md](GOVERNANCE.md)
+- Developer guide & test commands: [`docs/development/README.md`](docs/development/README.md)
+- Private beta tester guide: [`guides/private-beta-tester-guide.md`](guides/private-beta-tester-guide.md)
 
 ---
 
-## ⚖️ Disclaimer
+## License, Attribution & Disclaimer
 
-Triangle is software for **quantitative research, education, backtesting, and workflow automation**. It is **not** SEBI-registered investment advice, and past backtest performance does not guarantee future returns. Always verify NSE/BSE holiday calendars, F&O lot sizes, and statutory charge rates against the latest exchange circular and your broker's schedule before live execution.
-
-<p align="center">
-  <sub>Built in India for Indian traders. <b>▲ Triangle</b></sub>
-</p>
+- **Upstream License & Notices:** TRIANGLE builds on [`HKUDS/Vibe-Trading`](https://github.com/HKUDS/Vibe-Trading). The existing root [`LICENSE`](LICENSE) (MIT License, `Copyright (c) 2026 Vibe-Trading Contributors`) and [`NOTICE`](NOTICE) (including Apache 2.0 `qlib158`, formula references, and SIL OFL 1.1 font notices) are preserved unchanged. Any licensing updates for TRIANGLE-original additions remain subject to founder review.
+- **No Financial Advice / No Affiliation:** TRIANGLE is an open-source research and **PAPER trading** software project. It is not affiliated with NSE, BSE, MCX, SEBI, or any brokerage firm, and does not provide investment advice or live-money execution. Trading futures, options, and equities involves substantial risk of financial loss.

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="TRIANGLE icon">
+  <defs>
+    <linearGradient id="triGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF8C52"/>
+      <stop offset="52%" stop-color="#FF5A1F"/>
+      <stop offset="100%" stop-color="#C2380B"/>
+    </linearGradient>
+    <radialGradient id="triGlow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#FF5A1F" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#060608" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="#060608"/>
+  <rect x="6" y="6" width="500" height="500" rx="102" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="4"/>
+  <circle cx="256" cy="256" r="220" fill="url(#triGlow)"/>
+  <polygon points="256,104 406,368 106,368" fill="none" stroke="url(#triGrad)" stroke-width="28" stroke-linejoin="round"/>
+  <polygon points="256,192 332,328 180,328" fill="url(#triGrad)" opacity="0.22"/>
+  <polygon points="256,214 316,320 196,320" fill="none" stroke="#FAFAFA" stroke-width="10" stroke-linejoin="round" opacity="0.9"/>
+  <circle cx="256" cy="104" r="14" fill="#FF8C52"/>
+</svg>

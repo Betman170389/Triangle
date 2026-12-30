@@ -131,7 +131,26 @@ data/parquet/
 data/backup/
 
 # Internal docs (plans, specs)
-docs/
+docs/*
+!docs/README.md
+!docs/github-presentation.md
+!docs/architecture/
+!docs/architecture/**
+!docs/installation/
+!docs/installation/**
+!docs/features/
+!docs/features/**
+!docs/api/
+!docs/api/**
+!docs/security/
+!docs/security/**
+!docs/user-guide/
+!docs/user-guide/**
+!docs/development/
+!docs/development/**
+!docs/troubleshooting/
+!docs/roadmap/
+!docs/roadmap/**
 !wiki/docs/
 !wiki/docs/**
 docs/screenshots/agent-run.png
