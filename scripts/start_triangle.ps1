@@ -30,7 +30,12 @@ $apiProc = Start-Process -FilePath $VenvPy `
 
 try {
     Write-Host "Starting Triangle frontend on http://127.0.0.1:${WebPort} ..."
-    Push-Location (Join-Path $RepoRoot "frontend")
+    $FrontendDir = Join-Path $RepoRoot "frontend"
+    Push-Location $FrontendDir
+    if (-not (Test-Path (Join-Path $FrontendDir "node_modules"))) {
+        Write-Host "Installing frontend dependencies (npm ci) ..."
+        npm ci
+    }
     npm run dev -- --host 127.0.0.1 --port "$WebPort"
 } finally {
     Pop-Location
