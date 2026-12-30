@@ -3190,8 +3190,8 @@
       "fundamental": "Quality and value factors computed from PIT-safe SEC company facts — earnings yield, ROE, gross profitability, asset growth (filed-date anchored)."
     },
     "universeOption": {
-      "csi300": "CSI 300 (China A)",
-      "sp500": "S&P 500 (US)",
+      "csi300": "NIFTY 50",
+      "sp500": "SENSEX",
       "nifty100": "NIFTY 100 (India)",
       "btc-usdt": "BTC-USDT (Crypto)",
       "equity_cn": "China A-Shares",
@@ -3469,7 +3469,7 @@
     "priceUnavailable": "Price source unavailable",
     "noCloses": "No daily closes in this period",
     "sp500": "S&P 500",
-    "hangSeng": "Hang Seng",
+    "hangSeng": "BANK NIFTY",
     "csi300": "CSI 300",
     "marketPulse": "Market pulse",
     "title": "AI-Powered Quant Strategy Research",

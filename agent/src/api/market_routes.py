@@ -165,9 +165,19 @@ def _news(code, bucket):
         if rows and not articles:
             raise ValueError
     except Exception:
-        raise HTTPException(502, "news_unavailable") from None
-    return dict(source=provider, fetched_at=datetime.now(timezone.utc).isoformat(),
-                articles=list(articles.values()))
+        return dict(
+            source="unavailable",
+            available=False,
+            fetched_at=datetime.now(timezone.utc).isoformat(),
+            articles=[],
+            message="Live market news feed is unavailable in this environment.",
+        )
+    return dict(
+        source=provider,
+        available=True,
+        fetched_at=datetime.now(timezone.utc).isoformat(),
+        articles=list(articles.values()),
+    )
 
 
 @router.get("/news")
